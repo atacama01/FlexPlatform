@@ -4,6 +4,7 @@ import { useStorePath } from '../../context/StoreSettingsContext'
 import { Money } from '../ui/LtrText'
 import type { Product } from '../../types/domain'
 import { ImageIcon } from '../ui/icons'
+import { ProductThumbnail } from '../ui/ProductThumbnail'
 
 export function ProductCard({
   product,
@@ -24,7 +25,7 @@ export function ProductCard({
       <Link to={storePath(`/product/${product.id}`)} className="block">
         <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-edge/80 bg-frost/60">
           {product.image_url ? (
-            <img
+            <ProductThumbnail
               src={product.image_url}
               alt={product.name}
               loading="lazy"

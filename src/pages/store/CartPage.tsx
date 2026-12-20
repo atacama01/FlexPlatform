@@ -11,6 +11,7 @@ import {
   ShoppingBagIcon,
   TrashIcon,
 } from '../../components/ui/icons'
+import { ProductThumbnail } from '../../components/ui/ProductThumbnail'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { useCart } from '../../context/CartContext'
 import { useStorePath, useStoreSettingsContext } from '../../context/StoreSettingsContext'
@@ -190,7 +191,7 @@ export function CartPage() {
                     className="h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-edge bg-frost/60 sm:h-28 sm:w-24"
                   >
                     {product.image_url ? (
-                      <img
+                      <ProductThumbnail
                         src={product.image_url}
                         alt={product.name}
                         className="h-full w-full object-cover"

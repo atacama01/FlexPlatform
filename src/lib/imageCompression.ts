@@ -42,6 +42,9 @@ export interface CompressedImage {
 
 export interface CompressImageOptions {
   preservePng?: boolean
+  /** Produce a single smaller variant instead of the full-size ladder. */
+  maxSide?: number
+  quality?: number
 }
 
 export function fitImageDimensions(
@@ -187,7 +190,11 @@ export async function compressImage(
 
     let fallback: { blob: Blob; width: number; height: number } | null = null
 
-    for (const attempt of COMPRESSION_ATTEMPTS) {
+    const attempts: CompressionAttempt[] = options.maxSide
+      ? [{ maxSide: options.maxSide, quality: options.quality ?? 0.8 }]
+      : COMPRESSION_ATTEMPTS
+
+    for (const attempt of attempts) {
       const dimensions = fitImageDimensions(
         loaded.width,
         loaded.height,

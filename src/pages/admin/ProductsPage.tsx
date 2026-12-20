@@ -6,6 +6,7 @@ import { Button, buttonStyles } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/Modal'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { ProductThumbnail } from '../../components/ui/ProductThumbnail'
 import { Skeleton } from '../../components/ui/Skeleton'
 import {
   ImageIcon,
@@ -322,7 +323,7 @@ export function ProductsPage() {
                   className="hidden h-12 w-12 overflow-hidden rounded-lg border border-edge bg-frost/30 lg:block"
                 >
                   {product.image_url ? (
-                    <img src={product.image_url} alt="" className="h-full w-full object-cover" />
+                    <ProductThumbnail src={product.image_url} alt="" className="h-full w-full object-cover" />
                   ) : (
                     <span className="flex h-full items-center justify-center text-steel/60">
                       <ImageIcon className="h-5 w-5" />
@@ -334,7 +335,7 @@ export function ProductsPage() {
                   <div className="flex items-start gap-3">
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-edge bg-frost/30 lg:hidden">
                       {product.image_url ? (
-                        <img src={product.image_url} alt="" className="h-full w-full object-cover" />
+                        <ProductThumbnail src={product.image_url} alt="" className="h-full w-full object-cover" />
                       ) : (
                         <span className="flex h-full items-center justify-center text-steel/60">
                           <ImageIcon className="h-5 w-5" />

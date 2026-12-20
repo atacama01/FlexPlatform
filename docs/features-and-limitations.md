@@ -24,9 +24,9 @@
 - Orders: status filters, search by order number/name/phone/wilaya, totals, and creation dates.
 - Order detail: items, customer contact, delivery address, pickup instructions, customer notes, payment method, timestamps, stock-restoration state.
 - Order workflow: `NEW → CONFIRMED → PROCESSING → SHIPPED → DELIVERED`, or cancel. Cancellation is final and restores stock exactly once.
-- Seller email notification on every new order through Resend, with customer contact, delivery details, items, totals, notes, and a dashboard link. Emails are best-effort and never block or fail the order.
+- Seller email notification through Resend on Starter and Pro orders only, sent to the store's configured notification address (or its owner), with customer contact, delivery details, items, totals, notes, and a dashboard link. Emails are best-effort and never block or fail the order.
 - Private internal notes, never shown to customers.
-- Products: create, edit, hide/show, delete, stock control, category assignment, up to six image uploads (originals up to 20 MB, compressed in the browser to at most 2000 px, usually under 2 MB) or external URLs, reorder to choose the main photo.
+- Products: create, edit, hide/show, delete, stock control, category assignment, up to six image uploads (originals up to 20 MB, compressed in the browser to at most 2000 px, usually under 2 MB) or external URLs, reorder to choose the main photo. Uploads also store a ~500 px thumbnail used by cards, carts and gallery strips, and identical compressed images are deduplicated by content hash.
 - Categories: create, edit, delete. Deleting a category leaves its products uncategorised.
 - Shipping: all 58 wilayas in one table, editable home and pickup fees, validation, bulk save, search, reset, CSV download of current fees, and CSV import that merges listed rows into the form for review before saving. CSV import accepts comma, semicolon, or tab files, UTF-8/UTF-16 Excel exports, common header variants, and shows the required column names on the page.
 - Payments: enable/disable the public page, manage multiple methods, choose enabled methods, copy the public link, regenerate the slug, generate and download a PNG QR code.
@@ -111,8 +111,8 @@
 - **No CAPTCHA.**
 - **Public payment slug is readable from public settings.** This is required to build the link; secrecy relies on its 128-bit randomness. Regenerate it if it leaks.
 - **Deleting a product does not change past orders.** Order items keep the name and price, but stock restoration skips deleted products.
-- **No image optimisation pipeline.** Uploaded images are served as-is; very large images increase page weight.
-- **Removed product images are not deleted from storage.** They stop appearing on the product, but the stored file is kept until manually removed from Supabase Storage.
+- **Image optimisation is browser-side.** Full images remain up to 2000 px; listing thumbnails are ~500 px. Very large or external images still increase page weight.
+- **Storage cleanup is best-effort.** Removed product images and replaced logos are deleted after the database change succeeds, but a failed cleanup can leave an orphan until the next manual run of `scripts/cleanup-orphan-images.mjs`.
 - **External image URLs are trusted input.** Only `http(s)` is enforced. The store owner is responsible for the content.
 - **One Cloudflare Pages deployment.** The live site is on the free `*.pages.dev` domain; custom domains are not configured.
 - **Free-tier limits apply.** See the Cloudflare, Supabase, and Resend docs for current quotas.

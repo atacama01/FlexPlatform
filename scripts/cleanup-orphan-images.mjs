@@ -35,10 +35,21 @@ function loadVars() {
   return values
 }
 
+function objectNames(name) {
+  const names = [name]
+  const slash = name.lastIndexOf('/')
+  const filename = name.slice(slash + 1)
+  const dot = filename.lastIndexOf('.')
+  if (dot > 0 && !filename.slice(0, dot).endsWith('-thumb')) {
+    names.push(`${name.slice(0, slash + 1)}${filename.slice(0, dot)}-thumb${filename.slice(dot)}`)
+  }
+  return names
+}
+
 function referencedObjectNames(url) {
   const index = url.indexOf(URL_MARKER)
   if (index === -1) return null
-  return url.slice(index + URL_MARKER.length).split(/[?#]/)[0]
+  return objectNames(url.slice(index + URL_MARKER.length).split(/[?#]/)[0])
 }
 
 async function main() {
@@ -65,8 +76,8 @@ async function main() {
   const referenced = new Set()
   const addUrl = (value) => {
     if (typeof value !== 'string') return
-    const name = referencedObjectNames(value)
-    if (name) referenced.add(name)
+    const names = referencedObjectNames(value)
+    if (names) for (const name of names) referenced.add(name)
   }
   for (const product of productsResult.data || []) {
     addUrl(product.image_url)
@@ -97,7 +108,8 @@ async function main() {
   const orphans = objects.filter((object) => !referenced.has(object.name))
   const bytes = orphans.reduce((total, object) => total + (object.metadata?.size || 0), 0)
 
-  console.log(`${objects.length} objects, ${referenced.size} referenced`)
+  const kept = objects.filter((object) => referenced.has(object.name)).length
+  console.log(`${objects.length} objects, ${kept} referenced (including thumbnails)`)
   console.log(`${orphans.length} orphan files (${(bytes / 1024 / 1024).toFixed(2)} MB)`)
   for (const object of orphans) {
     console.log(`  ${object.name} (${object.metadata?.size || 0} bytes)`)

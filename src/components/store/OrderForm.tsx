@@ -4,6 +4,7 @@ import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { Input, Select, Textarea } from '../ui/Fields'
 import { ImageIcon, LockIcon, TruckIcon } from '../ui/icons'
+import { ProductThumbnail } from '../ui/ProductThumbnail'
 import { Skeleton } from '../ui/Skeleton'
 import { useStorePath, useStoreSettingsContext } from '../../context/StoreSettingsContext'
 import { useStoreLanguage } from '../../context/StoreLanguageContext'
@@ -640,7 +641,7 @@ export function OrderForm({
                 <li key={lineKey} className="flex items-center gap-3">
                   <div className="h-12 w-11 shrink-0 overflow-hidden rounded-lg border border-edge bg-frost/60">
                     {item.product.image_url ? (
-                      <img src={item.product.image_url} alt="" className="h-full w-full object-cover" />
+                      <ProductThumbnail src={item.product.image_url} alt="" className="h-full w-full object-cover" />
                     ) : (
                       <span className="flex h-full items-center justify-center text-brand/40">
                         <ImageIcon className="h-4 w-4" />

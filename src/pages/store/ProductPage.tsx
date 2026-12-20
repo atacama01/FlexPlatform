@@ -24,6 +24,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useInView } from '../../hooks/useInView'
 import { Money, LtrText } from '../../components/ui/LtrText'
 import { splitProductStory } from '../../lib/productLanding'
+import { ProductThumbnail } from '../../components/ui/ProductThumbnail'
 import { productImageUrls } from '../../lib/productImages'
 import { supabase } from '../../lib/supabase'
 import { cn } from '../../lib/utils'
@@ -516,7 +517,7 @@ export function ProductPage() {
                     const selected = index === safeActiveImage
                     return (
                       <button key={`${imageUrl}-${index}`} type="button" onClick={() => goToImage(index)} aria-label={`Show image ${index + 1}`} aria-pressed={selected} className={cn('aspect-square overflow-hidden rounded-xl border bg-frost/40 transition duration-300', selected ? '-translate-y-0.5 border-brand shadow-md ring-2 ring-brand/20' : 'border-edge/80 opacity-80 hover:-translate-y-0.5 hover:border-brand/35 hover:opacity-100')}>
-                        <img src={imageUrl} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
+                        <ProductThumbnail src={imageUrl} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
                       </button>
                     )
                   })}
