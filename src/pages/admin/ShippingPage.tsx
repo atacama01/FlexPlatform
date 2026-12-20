@@ -408,7 +408,7 @@ export function ShippingPage() {
       )}
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-edge bg-paper p-4 shadow-sm">
+        <div className="admin-panel rounded-xl border border-edge bg-paper p-4 shadow-sm">
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-steel">
             Wilayas configured
           </p>
@@ -420,7 +420,7 @@ export function ShippingPage() {
             With at least one fee
           </p>
         </div>
-        <div className="rounded-xl border border-edge bg-paper p-4 shadow-sm">
+        <div className="admin-panel rounded-xl border border-edge bg-paper p-4 shadow-sm">
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-steel">
             Home delivery
           </p>
@@ -434,7 +434,7 @@ export function ShippingPage() {
               : 'Disabled in settings'}
           </p>
         </div>
-        <div className="rounded-xl border border-edge bg-paper p-4 shadow-sm">
+        <div className="admin-panel rounded-xl border border-edge bg-paper p-4 shadow-sm">
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-steel">
             Pickup point
           </p>
@@ -450,7 +450,7 @@ export function ShippingPage() {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-3 rounded-xl border border-edge bg-paper px-4 py-3 shadow-sm xl:flex-row xl:items-center xl:justify-between">
+      <div className="mt-4 flex flex-col gap-3 admin-panel rounded-xl border border-edge bg-paper px-4 py-3 shadow-sm xl:flex-row xl:items-center xl:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-navy">CSV shipping prices</p>
           <p className="mt-0.5 text-xs leading-5 text-steel">
@@ -510,7 +510,7 @@ export function ShippingPage() {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-3 rounded-xl border border-edge bg-paper px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-4 flex flex-col gap-3 admin-panel rounded-xl border border-edge bg-paper px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-5 text-steel">
           Delivery methods are switched on or off globally in{' '}
           <Link
@@ -545,7 +545,7 @@ export function ShippingPage() {
         </div>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-edge bg-paper shadow-sm">
+      <div className="mt-4 overflow-hidden admin-panel rounded-xl border border-edge bg-paper shadow-sm">
         <div className="hidden grid-cols-[1.4fr_1fr_1fr] gap-4 border-b border-edge bg-frost/30 px-4 py-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-steel sm:grid">
           <span>Wilaya</span>
           <span>Home delivery fee</span>

@@ -1,0 +1,425 @@
+/*
+ * Seller dashboard visual layer.
+ * Loaded only with AdminLayout so storefront shoppers never download these
+ * effects. Every color is derived from the active seller palette (--fs-*).
+ */
+
+.admin-shell {
+  --fs-admin-accent-text: color-mix(in srgb, var(--fs-brand-strong) 78%, #000);
+  min-height: 100vh;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      circle at 12% -10%,
+      color-mix(in srgb, var(--fs-brand) 16%, transparent),
+      transparent 30rem
+    ),
+    radial-gradient(
+      circle at 96% 8%,
+      color-mix(in srgb, var(--fs-accent) 13%, transparent),
+      transparent 26rem
+    ),
+    var(--fs-bg);
+}
+
+[data-theme='dark'] .admin-shell {
+  --fs-admin-accent-text: var(--fs-brand-strong);
+}
+
+.admin-aura {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.admin-aura::before,
+.admin-aura::after {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.admin-aura::before {
+  width: 28rem;
+  height: 28rem;
+  top: -12rem;
+  left: 18%;
+  background: color-mix(in srgb, var(--fs-brand) 32%, transparent);
+  animation: admin-aura-drift 18s ease-in-out infinite alternate;
+}
+
+.admin-aura::after {
+  width: 24rem;
+  height: 24rem;
+  right: -10rem;
+  bottom: 12%;
+  background: color-mix(in srgb, var(--fs-accent) 28%, transparent);
+  animation: admin-aura-drift 22s ease-in-out infinite alternate-reverse;
+}
+
+.admin-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.28;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--fs-border) 55%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--fs-border) 55%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black, transparent 78%);
+}
+
+.admin-shell-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Frosted sticky chrome (sidebar, topbar, mobile drawer). */
+.admin-chrome {
+  border-color: color-mix(in srgb, var(--fs-border) 72%, transparent) !important;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fs-surface) 92%, transparent),
+      color-mix(in srgb, var(--fs-surface) 78%, transparent)
+    ) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fs-text) 7%, transparent),
+    0 18px 48px -38px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.7);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+}
+
+.admin-nav-link {
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-nav-active {
+  border-color: color-mix(in srgb, var(--fs-brand) 30%, transparent) !important;
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--fs-brand) 18%, transparent),
+      color-mix(in srgb, var(--fs-accent) 10%, transparent)
+    ) !important;
+  color: var(--fs-admin-accent-text) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fs-text) 5%, transparent),
+    0 8px 22px -14px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.75);
+}
+
+.admin-nav-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 58%;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    180deg,
+    var(--fs-brand),
+    var(--fs-accent)
+  );
+  box-shadow: 0 0 12px color-mix(in srgb, var(--fs-brand) 55%, transparent);
+}
+
+.admin-upgrade-chip {
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--fs-brand) 42%, transparent) !important;
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--fs-brand) 20%, var(--fs-surface)),
+      color-mix(in srgb, var(--fs-accent) 14%, var(--fs-raised))
+    ) !important;
+  color: var(--fs-admin-accent-text) !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--fs-brand) 12%, transparent),
+    0 8px 24px -14px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.8);
+}
+
+.admin-upgrade-chip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(-110%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--fs-text) 12%, transparent),
+    transparent
+  );
+  animation: admin-shimmer 4.5s ease-in-out infinite;
+}
+
+.admin-identity {
+  border: 1px solid color-mix(in srgb, var(--fs-border) 70%, transparent);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--fs-brand) 10%, var(--fs-raised)),
+      color-mix(in srgb, var(--fs-accent) 7%, var(--fs-surface))
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fs-text) 5%, transparent),
+    0 12px 28px -24px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.8);
+}
+
+.admin-drawer {
+  animation: admin-drawer-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Panels keep their semantic bg-* classes but gain a brand-aware hairline. */
+.admin-panel {
+  position: relative;
+  border-color: transparent !important;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--fs-surface) 97%, var(--fs-brand)),
+      color-mix(in srgb, var(--fs-surface) 92%, var(--fs-accent))
+    ) padding-box,
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--fs-brand) 46%, transparent),
+      color-mix(in srgb, var(--fs-border) 75%, transparent) 46%,
+      color-mix(in srgb, var(--fs-accent) 38%, transparent)
+    ) border-box !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fs-text) 4%, transparent),
+    0 16px 42px -34px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.85) !important;
+}
+
+/* The dashboard upgrade banner is the single deliberate hero moment. */
+.admin-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: transparent !important;
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--fs-brand) 20%, var(--fs-surface)),
+      color-mix(in srgb, var(--fs-accent) 12%, var(--fs-raised)) 55%,
+      color-mix(in srgb, var(--fs-brand) 18%, var(--fs-surface))
+    ) padding-box,
+    linear-gradient(
+      120deg,
+      var(--fs-brand),
+      color-mix(in srgb, var(--fs-accent) 75%, var(--fs-brand)),
+      var(--fs-brand)
+    ) border-box !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fs-text) 6%, transparent),
+    0 0 32px -20px color-mix(in srgb, var(--fs-brand) 75%, transparent),
+    0 20px 48px -34px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.9) !important;
+}
+
+.admin-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.admin-hero-orb {
+  position: absolute;
+  z-index: 0;
+  top: -4.5rem;
+  right: -2.5rem;
+  width: 13rem;
+  height: 13rem;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      color-mix(in srgb, var(--fs-accent) 88%, white),
+      color-mix(in srgb, var(--fs-brand) 62%, transparent) 46%,
+      transparent 72%
+    );
+  box-shadow:
+    inset -14px -18px 34px color-mix(in srgb, var(--fs-bg) 45%, transparent),
+    0 24px 48px -24px color-mix(in srgb, var(--fs-brand) 70%, transparent);
+  opacity: 0.72;
+  filter: blur(1px);
+  animation: admin-orb-float 7s ease-in-out infinite;
+}
+
+.admin-hero-orb-secondary {
+  top: auto;
+  right: 8rem;
+  bottom: -6rem;
+  width: 9rem;
+  height: 9rem;
+  opacity: 0.45;
+  animation-delay: -3.5s;
+}
+
+.admin-stat {
+  overflow: hidden;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.admin-stat:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fs-text) 6%, transparent),
+    0 24px 52px -30px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.95) !important;
+}
+
+.admin-stat-icon {
+  border: 1px solid color-mix(in srgb, var(--fs-brand) 25%, transparent);
+  background:
+    radial-gradient(
+      circle at 30% 22%,
+      color-mix(in srgb, var(--fs-accent) 34%, transparent),
+      color-mix(in srgb, var(--fs-brand) 18%, transparent)
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fs-text) 8%, transparent),
+    0 8px 18px -12px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.9);
+}
+
+.admin-section-heading {
+  border-bottom-color: color-mix(in srgb, var(--fs-brand) 22%, var(--fs-border));
+}
+
+.admin-row-link {
+  position: relative;
+}
+
+.admin-row-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 2px;
+  border-radius: 999px;
+  transform: scaleY(0);
+  background: linear-gradient(180deg, var(--fs-brand), var(--fs-accent));
+  transition: transform 160ms ease;
+}
+
+.admin-row-link:hover::before,
+.admin-row-link:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.admin-plan-current {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--fs-brand) 28%, transparent),
+    0 0 28px -18px color-mix(in srgb, var(--fs-accent) 85%, transparent),
+    0 18px 42px -32px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.95) !important;
+}
+
+.admin-swatch {
+  border-color: color-mix(in srgb, var(--fs-brand) 30%, var(--fs-border)) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fs-text) 8%, transparent),
+    0 6px 18px -12px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.9);
+}
+
+.admin-swatch-dot {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--fs-brand) 16%, transparent),
+    0 4px 12px -6px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.9);
+}
+
+.admin-mascot-card {
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.admin-mascot-card:hover {
+  transform: translateY(-2px);
+}
+
+.admin-mascot-selected {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--fs-brand) 32%, transparent),
+    0 12px 26px -16px rgba(var(--fs-shadow-rgb, 15, 94, 131), 0.95) !important;
+}
+
+.admin-mascot-selected > span:first-child {
+  background: radial-gradient(
+    circle at 32% 24%,
+    color-mix(in srgb, var(--fs-accent) 26%, var(--fs-surface)),
+    var(--fs-raised)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fs-brand) 20%, transparent);
+}
+
+@keyframes admin-aura-drift {
+  from { transform: translate3d(-2%, -2%, 0) scale(1); }
+  to { transform: translate3d(3%, 4%, 0) scale(1.08); }
+}
+
+/* Keep small admin text and solid buttons at 4.5:1 for every seller palette. */
+.admin-shell .text-brand {
+  color: var(--fs-admin-accent-text) !important;
+}
+
+.admin-shell .ui-button-brand:not(:disabled),
+.admin-shell .bg-brand-surface {
+  background: var(--fs-brand-strong) !important;
+}
+
+.admin-shell .ui-button-brand:not(:disabled):hover,
+.admin-shell .bg-brand-surface:hover {
+  background: var(--fs-brand-surface-hover) !important;
+}
+
+@keyframes admin-shimmer {
+  0%, 55% { transform: translateX(-110%); }
+  75%, 100% { transform: translateX(110%); }
+}
+
+@keyframes admin-orb-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-8px, 10px, 0) rotate(6deg); }
+}
+
+@keyframes admin-drawer-in {
+  from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-aura::before,
+  .admin-aura::after,
+  .admin-upgrade-chip::after,
+  .admin-hero-orb {
+    animation: none !important;
+  }
+
+  .admin-stat,
+  .admin-mascot-card,
+  .admin-row-link::before {
+    transition: none !important;
+  }
+
+  .admin-drawer {
+    animation: none !important;
+  }
+}

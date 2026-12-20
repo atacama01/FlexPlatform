@@ -200,7 +200,7 @@ export function CategoriesPage() {
         </Alert>
       )}
 
-      <div className="mt-5 overflow-hidden rounded-xl border border-edge bg-paper shadow-sm">
+      <div className="mt-5 overflow-hidden admin-panel rounded-xl border border-edge bg-paper shadow-sm">
         <div className="grid grid-cols-[1.5fr_1fr_auto] gap-4 border-b border-edge bg-frost/30 px-4 py-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-steel sm:grid-cols-[1.5fr_1fr_0.6fr_auto]">
           <span>Name</span>
           <span className="hidden sm:block">Slug</span>

@@ -77,7 +77,7 @@ export function Modal({
       <button
         type="button"
         aria-label="Close dialog"
-        className="absolute inset-0 bg-navy/50 backdrop-blur-[2px]"
+        className="ui-modal-scrim absolute inset-0 bg-navy/50 backdrop-blur-[2px]"
         onClick={() => {
           if (!closeDisabled) onClose()
         }}
@@ -89,7 +89,7 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
-          'relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-edge bg-paper p-5 shadow-2xl animate-soft-fade sm:rounded-2xl sm:p-6',
+          'ui-modal relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-edge bg-paper p-5 shadow-2xl animate-soft-fade sm:rounded-2xl sm:p-6',
           widths[size],
         )}
       >

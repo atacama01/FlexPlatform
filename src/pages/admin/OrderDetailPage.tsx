@@ -205,7 +205,7 @@ export function OrderDetailPage() {
 
       <div className="mt-6 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
         <div className="space-y-5">
-          <section className="rounded-xl border border-edge bg-paper shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper shadow-sm">
             <div className="flex items-center justify-between gap-3 border-b border-edge px-5 py-4">
               <h2 className="font-display text-lg font-semibold text-navy">
                 Items
@@ -269,7 +269,7 @@ export function OrderDetailPage() {
             </dl>
           </section>
 
-          <section className="rounded-xl border border-edge bg-paper shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper shadow-sm">
             <div className="border-b border-edge px-5 py-4">
               <h2 className="font-display text-lg font-semibold text-navy">
                 Customer and delivery
@@ -369,7 +369,7 @@ export function OrderDetailPage() {
         </div>
 
         <div className="space-y-5">
-          <section className="rounded-xl border border-edge bg-paper shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper shadow-sm">
             <div className="border-b border-edge px-5 py-4">
               <h2 className="font-display text-lg font-semibold text-navy">
                 Status and notes
@@ -456,7 +456,7 @@ export function OrderDetailPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-edge bg-paper shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper shadow-sm">
             <div className="border-b border-edge px-5 py-4">
               <h2 className="font-display text-lg font-semibold text-navy">
                 Payment
@@ -497,7 +497,7 @@ export function OrderDetailPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-edge bg-paper px-5 py-4 text-xs text-steel shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper px-5 py-4 text-xs text-steel shadow-sm">
             <div className="flex justify-between gap-3 py-1">
               <span>Created</span>
               <span className="text-navy">{formatDateTime(order.created_at)}</span>

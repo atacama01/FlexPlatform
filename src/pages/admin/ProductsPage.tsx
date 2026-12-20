@@ -247,7 +247,7 @@ export function ProductsPage() {
           : `${filtered.length} product${filtered.length === 1 ? '' : 's'} shown`}
       </p>
 
-      <div className="mt-3 overflow-hidden rounded-xl border border-edge bg-paper shadow-sm">
+      <div className="mt-3 overflow-hidden admin-panel rounded-xl border border-edge bg-paper shadow-sm">
         <div className="hidden grid-cols-[3.2rem_1.7fr_0.8fr_0.6fr_0.8fr_auto] gap-4 border-b border-edge bg-frost/30 px-4 py-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-steel lg:grid">
           <span>Image</span>
           <span>Product</span>

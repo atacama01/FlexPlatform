@@ -218,8 +218,10 @@ export function OverviewPage() {
         </Alert>
       )}
 
-      <section className="upgrade-banner mt-5 overflow-hidden rounded-xl border p-5 shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="admin-hero upgrade-banner mt-5 overflow-hidden rounded-xl border p-5 shadow-sm">
+        <span className="admin-hero-orb" aria-hidden="true" />
+        <span className="admin-hero-orb admin-hero-orb-secondary" aria-hidden="true" />
+        <div className="admin-hero-content flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand/15 text-brand">
@@ -304,7 +306,7 @@ export function OverviewPage() {
           </div>
 
           <div className="mt-6 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-            <section className="rounded-xl border border-edge bg-paper shadow-sm">
+            <section className="admin-panel rounded-xl border border-edge bg-paper shadow-sm">
               <div className="flex items-center justify-between gap-3 border-b border-edge px-5 py-4">
                 <div>
                   <h2 className="font-display text-lg font-semibold text-navy">
@@ -335,7 +337,7 @@ export function OverviewPage() {
                     <li key={order.id}>
                       <Link
                         to={`/admin/orders/${order.id}`}
-                        className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 transition-colors hover:bg-frost/40"
+                        className="admin-row-link flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 transition-colors hover:bg-frost/40"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
@@ -367,7 +369,7 @@ export function OverviewPage() {
               )}
             </section>
 
-            <section className="rounded-xl border border-edge bg-paper shadow-sm">
+            <section className="admin-panel rounded-xl border border-edge bg-paper shadow-sm">
               <div className="border-b border-edge px-5 py-4">
                 <h2 className="font-display text-lg font-semibold text-navy">
                   Store readiness

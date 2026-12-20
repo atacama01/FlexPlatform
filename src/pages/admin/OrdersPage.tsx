@@ -180,7 +180,7 @@ export function OrdersPage() {
         )}
       </div>
 
-      <div className="mt-3 overflow-hidden rounded-xl border border-edge bg-paper shadow-sm">
+      <div className="mt-3 overflow-hidden admin-panel rounded-xl border border-edge bg-paper shadow-sm">
         <div className="hidden grid-cols-[1.2fr_1.3fr_1fr_0.7fr_0.8fr_2rem] gap-4 border-b border-edge bg-frost/30 px-4 py-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-steel lg:grid">
           <span>Order</span>
           <span>Customer</span>

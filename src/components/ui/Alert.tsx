@@ -34,7 +34,7 @@ export function Alert({
     <div
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start gap-3 rounded-xl border px-4 py-3 text-sm leading-6',
+        'ui-alert flex items-start gap-3 rounded-xl border px-4 py-3 text-sm leading-6',
         alertStyles[tone],
         className,
       )}

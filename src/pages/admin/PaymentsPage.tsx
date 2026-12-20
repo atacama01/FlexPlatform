@@ -363,7 +363,7 @@ export function PaymentsPage() {
         </Alert>
       )}
 
-      <section className="mt-5 overflow-hidden rounded-xl border border-edge bg-paper shadow-sm">
+      <section className="mt-5 overflow-hidden admin-panel rounded-xl border border-edge bg-paper shadow-sm">
         <div className="flex flex-col gap-4 border-b border-edge px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-display text-lg font-semibold text-navy">
@@ -594,7 +594,7 @@ export function PaymentsPage() {
               {methods?.map((method) => (
                 <li
                   key={method.id}
-                  className="rounded-xl border border-edge bg-paper p-4 shadow-sm sm:p-5"
+                  className="admin-panel rounded-xl border border-edge bg-paper p-4 shadow-sm sm:p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">

@@ -364,7 +364,7 @@ export function SettingsPage() {
         className="mt-6 grid items-start gap-5 lg:grid-cols-2"
       >
         <div className="space-y-5">
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
             <div className="flex items-center gap-2">
               <StoreIcon className="h-4 w-4 text-steel" />
               <h2 className="font-display text-lg font-semibold text-navy">
@@ -406,7 +406,7 @@ export function SettingsPage() {
                     { key: 'themeSecondaryColor', label: 'Secondary color', hint: 'Surfaces & support' },
                     { key: 'themeAccentColor', label: 'Extra accent', hint: 'Highlights (~10%)' },
                   ] as const).map((item) => (
-                    <div key={item.key} className="rounded-lg border border-edge bg-frost/20 p-3">
+                    <div key={item.key} className="admin-swatch rounded-lg border border-edge bg-frost/20 p-3">
                       <label htmlFor={`color-${item.key}`} className="block text-xs font-semibold text-navy">{item.label}</label>
                       <span className="mt-0.5 block text-[0.68rem] text-steel">{item.hint}</span>
                       <div className="mt-3 flex items-center gap-2">
@@ -415,7 +415,7 @@ export function SettingsPage() {
                           type="color"
                           value={isHexColor(form[item.key]) ? normalizeHexColor(form[item.key], DEFAULT_STORE_THEME.primary) : DEFAULT_STORE_THEME[item.key === 'themePrimaryColor' ? 'primary' : item.key === 'themeSecondaryColor' ? 'secondary' : 'accent']}
                           onChange={(event) => setField(item.key, event.target.value)}
-                          className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-edge bg-paper p-1"
+                          className="admin-swatch h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-edge bg-paper p-1"
                           aria-label={item.label}
                         />
                         <input
@@ -439,9 +439,9 @@ export function SettingsPage() {
                 </div>
                 <div className="mt-3 flex items-center gap-2 rounded-lg border border-edge bg-ice/50 px-3 py-2">
                   <span className="text-[0.68rem] font-semibold text-steel">Preview:</span>
-                  <span className="h-5 w-5 rounded-full border border-edge" style={{ backgroundColor: form.themePrimaryColor }} />
-                  <span className="h-5 w-5 rounded-full border border-edge" style={{ backgroundColor: form.themeSecondaryColor }} />
-                  <span className="h-5 w-5 rounded-full border border-edge" style={{ backgroundColor: form.themeAccentColor }} />
+                  <span className="admin-swatch-dot h-5 w-5 rounded-full border border-edge" style={{ backgroundColor: form.themePrimaryColor }} />
+                  <span className="admin-swatch-dot h-5 w-5 rounded-full border border-edge" style={{ backgroundColor: form.themeSecondaryColor }} />
+                  <span className="admin-swatch-dot h-5 w-5 rounded-full border border-edge" style={{ backgroundColor: form.themeAccentColor }} />
                   <span className="ml-auto text-[0.68rem] text-steel">Applied on the storefront after save.</span>
                 </div>
               </div>
@@ -514,7 +514,7 @@ export function SettingsPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <SparklesIcon className="h-4 w-4 text-steel" />
@@ -555,9 +555,9 @@ export function SettingsPage() {
                           aria-pressed={selected}
                           onClick={() => setField('mascotPack', pack.id)}
                           className={cn(
-                            'flex flex-col items-center gap-1.5 rounded-lg border p-2 text-[0.68rem] font-semibold transition',
+                            'admin-mascot-card flex flex-col items-center gap-1.5 rounded-lg border p-2 text-[0.68rem] font-semibold transition',
                             selected
-                              ? 'border-brand bg-brand/10 text-brand'
+                              ? 'admin-mascot-selected border-brand bg-brand/10 text-brand'
                               : 'border-edge bg-frost/20 text-steel hover:border-brand/40',
                           )}
                         >
@@ -577,7 +577,7 @@ export function SettingsPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-lg font-semibold text-navy">
@@ -613,7 +613,7 @@ export function SettingsPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
             <div className="flex items-center gap-2">
               <StoreIcon className="h-4 w-4 text-steel" />
               <h2 className="font-display text-lg font-semibold text-navy">
@@ -647,7 +647,7 @@ export function SettingsPage() {
         </div>
 
         <div className="space-y-5">
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
             <div className="flex items-center gap-2">
               <TruckIcon className="h-4 w-4 text-steel" />
               <h2 className="font-display text-lg font-semibold text-navy">
@@ -690,7 +690,7 @@ export function SettingsPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
             <div className="flex items-center gap-2">
               <CreditCardIcon className="h-4 w-4 text-steel" />
               <h2 className="font-display text-lg font-semibold text-navy">
@@ -722,7 +722,7 @@ export function SettingsPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
             <div className="flex items-center gap-2">
               <LockIcon className="h-4 w-4 text-steel" />
               <h2 className="font-display text-lg font-semibold text-navy">

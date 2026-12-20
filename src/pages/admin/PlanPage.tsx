@@ -70,7 +70,7 @@ export function PlanPage() {
       )}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_1fr]">
-        <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+        <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-steel">Current plan</p>
@@ -114,7 +114,7 @@ export function PlanPage() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+        <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
           <div className="flex items-center gap-2">
             <SparklesIcon className="h-4 w-4 text-brand" />
             <h2 className="font-display text-lg font-semibold text-navy">Available plans</h2>
@@ -129,7 +129,7 @@ export function PlanPage() {
                 requestedPlan: plan.key,
               })
               return (
-                <div key={plan.key} className={cn('rounded-xl border p-4', current ? 'border-brand/30 bg-brand/[0.04]' : 'border-edge bg-paper')}>
+                <div key={plan.key} className={cn('admin-panel rounded-xl border p-4', current && 'admin-plan-current', current ? 'border-brand/30 bg-brand/[0.04]' : 'border-edge bg-paper')}>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">

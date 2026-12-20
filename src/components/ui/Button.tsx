@@ -60,7 +60,8 @@ export function buttonStyles({
   className,
 }: ButtonStyleOptions = {}): string {
   return cn(
-    'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-semibold transition-colors disabled:cursor-not-allowed',
+    'ui-button inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-semibold disabled:cursor-not-allowed',
+    (variant === 'primary' || variant === 'admin') && 'ui-button-brand',
     variants[variant],
     sizes[size],
     shapes[shape],

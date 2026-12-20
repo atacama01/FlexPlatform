@@ -16,6 +16,10 @@ import {
   TruckIcon,
   XIcon,
 } from '../components/ui/icons'
+import {
+  AdminMotionProvider,
+  AdminReveal,
+} from '../components/admin/AdminMotion'
 import { StoreLogo } from '../components/brand/StoreLogo'
 import { ThemeToggle } from '../components/ui/ThemeToggle'
 import {
@@ -25,6 +29,7 @@ import {
 import { useAuth } from '../context/AuthContext'
 import { useApplyStoreTheme } from '../hooks/useApplyStoreTheme'
 import { cn } from '../lib/utils'
+import '../styles/admin.css'
 
 const navigation = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboardIcon, end: true },
@@ -98,9 +103,9 @@ function AdminLayoutContent() {
         onClick={onNavigate}
         className={({ isActive }) =>
           cn(
-            'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+            'admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
             isActive
-              ? 'bg-brand/10 text-brand'
+              ? 'admin-nav-active bg-brand/10 text-brand'
               : 'text-steel hover:bg-frost/60 hover:text-navy',
           )
         }
@@ -112,9 +117,12 @@ function AdminLayoutContent() {
   }
 
   return (
-    <div className="min-h-screen bg-frost/30 text-navy" dir="ltr">
-      <div className="mx-auto flex min-h-screen w-full max-w-[100rem]">
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-edge bg-paper lg:flex">
+    <div className="admin-shell min-h-screen bg-frost/30 text-navy" dir="ltr">
+      <div className="admin-aura" aria-hidden="true">
+        <div className="admin-grid" />
+      </div>
+      <div className="admin-shell-content mx-auto flex min-h-screen w-full max-w-[100rem]">
+        <aside className="admin-chrome sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-edge bg-paper backdrop-blur-xl lg:flex">
           <div className="flex h-16 items-center gap-2.5 border-b border-edge px-5">
             <StoreLogo name={storeName} logoUrl={settings?.logo_url} size="sm" fallback="platform" />
             <div className="min-w-0">
@@ -140,7 +148,7 @@ function AdminLayoutContent() {
               <div className="flex items-center gap-1.5">
                 <Link
                   to="/admin/plan"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-brand/20 bg-brand/5 px-2.5 text-[0.68rem] font-semibold text-brand transition-colors hover:bg-brand/10"
+                  className="admin-upgrade-chip inline-flex h-8 items-center gap-1.5 rounded-full border border-brand/20 bg-brand/5 px-2.5 text-[0.68rem] font-semibold text-brand transition-colors hover:bg-brand/10"
                   aria-label="View plan and upgrades"
                   title="Plan & upgrade"
                 >
@@ -157,7 +165,7 @@ function AdminLayoutContent() {
               <ExternalLinkIcon className="h-4 w-4" />
               View storefront
             </Link>
-            <div className="mt-2 rounded-lg bg-frost/30 p-3">
+            <div className="admin-identity mt-2 rounded-lg bg-frost/30 p-3">
               <p className="truncate text-xs font-semibold text-navy">
                 {sellerName}
               </p>
@@ -178,7 +186,7 @@ function AdminLayoutContent() {
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-edge bg-paper/95 px-4 backdrop-blur lg:hidden">
+          <header className="admin-chrome sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-edge bg-paper/95 px-4 backdrop-blur-xl lg:hidden">
             <div className="flex min-w-0 items-center gap-2.5">
               <StoreLogo name={storeName} logoUrl={settings?.logo_url} size="sm" fallback="platform" />
               <div className="min-w-0">
@@ -193,7 +201,7 @@ function AdminLayoutContent() {
             <div className="flex items-center gap-1.5">
               <Link
                 to="/admin/plan"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-brand/20 bg-brand/5 text-brand transition-colors hover:bg-brand/10"
+                className="admin-upgrade-chip inline-flex h-9 w-9 items-center justify-center rounded-full border border-brand/20 bg-brand/5 text-brand transition-colors hover:bg-brand/10"
                 aria-label="Plan & upgrade"
                 title="Plan & upgrade"
               >
@@ -213,7 +221,9 @@ function AdminLayoutContent() {
           </header>
 
           <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-            <Outlet />
+            <AdminReveal key={location.pathname}>
+              <Outlet />
+            </AdminReveal>
           </main>
         </div>
       </div>
@@ -226,7 +236,7 @@ function AdminLayoutContent() {
             aria-label="Close dashboard menu"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 flex w-[17.5rem] max-w-[86vw] flex-col bg-paper shadow-2xl">
+          <div className="admin-chrome admin-drawer absolute inset-y-0 left-0 flex w-[17.5rem] max-w-[86vw] flex-col bg-paper shadow-2xl backdrop-blur-xl">
             <div className="flex h-16 items-center justify-between border-b border-edge px-4">
               <div className="flex min-w-0 items-center gap-2.5">
                 <StoreLogo name={storeName} logoUrl={settings?.logo_url} size="sm" fallback="platform" />
@@ -247,7 +257,7 @@ function AdminLayoutContent() {
               {navigation.map((item) => navLink(item, () => setMobileOpen(false)))}
               {isSuperAdmin && navLink({ to: '/admin/platform', label: 'Platform', icon: StoreIcon }, () => setMobileOpen(false))}
             </nav>
-            <div className="border-t border-edge p-4">
+            <div className="admin-identity border-t border-edge p-4">
               <p className="truncate text-xs font-semibold text-navy">
                 {sellerName}
               </p>
@@ -287,7 +297,9 @@ export function AdminLayout() {
   const { profile } = useAuth()
   return (
     <StoreSettingsProvider storeId={profile?.store_id ?? null}>
-      <AdminLayoutContent />
+      <AdminMotionProvider>
+        <AdminLayoutContent />
+      </AdminMotionProvider>
     </StoreSettingsProvider>
   )
 }

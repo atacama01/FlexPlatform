@@ -160,7 +160,7 @@ export function PlatformPage() {
 
       {loadError && <Alert tone="error" title="Something went wrong">{loadError}</Alert>}
 
-      <section className="rounded-xl border border-edge bg-paper p-5">
+      <section className="admin-panel rounded-xl border border-edge bg-paper p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-lg font-semibold text-navy">Global pause</h2>
@@ -200,7 +200,7 @@ export function PlatformPage() {
         ) : (
           <div className="space-y-3">
             {stores.map((store) => (
-              <div key={store.id} className="rounded-xl border border-edge bg-paper p-4">
+              <div key={store.id} className="admin-panel rounded-xl border border-edge bg-paper p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -265,7 +265,7 @@ export function PlatformPage() {
         )}
       </section>
 
-      <section className="rounded-xl border border-edge bg-paper p-5">
+      <section className="admin-panel rounded-xl border border-edge bg-paper p-5">
         <h2 className="font-display text-lg font-semibold text-navy">Plan pricing</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {PLANS.map((plan) => (

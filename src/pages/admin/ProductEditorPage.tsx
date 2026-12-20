@@ -501,7 +501,7 @@ export function ProductEditorPage() {
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 grid items-start gap-5 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-5">
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
             <h2 className="font-display text-lg font-semibold text-navy">
               Product details
             </h2>
@@ -529,7 +529,7 @@ export function ProductEditorPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
 
             <div className="flex flex-wrap items-start justify-between gap-2">
 
@@ -626,7 +626,7 @@ export function ProductEditorPage() {
           </section>
 
 
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h2 className="font-display text-lg font-semibold text-navy">
@@ -765,7 +765,7 @@ export function ProductEditorPage() {
         </div>
 
         <div className="space-y-5">
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
             <h2 className="font-display text-lg font-semibold text-navy">
               Pricing and stock
             </h2>
@@ -870,7 +870,7 @@ export function ProductEditorPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+          <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
             <h2 className="font-display text-lg font-semibold text-navy">
               Visibility
             </h2>

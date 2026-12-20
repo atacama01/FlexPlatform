@@ -17,7 +17,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'rounded-xl border border-edge bg-paper p-5 shadow-sm',
+        'admin-panel admin-stat rounded-xl border border-edge bg-paper p-5 shadow-sm',
         className,
       )}
     >
@@ -26,7 +26,7 @@ export function StatCard({
           {label}
         </p>
         {icon && (
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
+          <span className="admin-stat-icon flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
             {icon}
           </span>
         )}
