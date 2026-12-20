@@ -414,7 +414,7 @@ export function ShippingPage() {
           </p>
           <p className="mt-1 font-display text-2xl font-semibold text-navy">
             {configuredCount}
-            <span className="text-sm font-normal text-steel/80"> / 58</span>
+            <span className="text-sm font-normal text-steel/80"> / 69</span>
           </p>
           <p className="mt-1 text-[0.68rem] leading-4 text-steel">
             With at least one fee
@@ -454,7 +454,7 @@ export function ShippingPage() {
         <div className="min-w-0">
           <p className="text-sm font-semibold text-navy">CSV shipping prices</p>
           <p className="mt-0.5 text-xs leading-5 text-steel">
-            Download all 58 wilayas with the current fees, edit the file, then
+            Download all 69 wilayas with the current fees, edit the file, then
             upload it. Only rows in the file change; Save changes is still
             required. Blank fees clear that delivery method.
           </p>

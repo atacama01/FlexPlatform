@@ -1,0 +1,310 @@
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
+import { useStoreSettingsContext } from '../../../context/StoreSettingsContext'
+import { useToast } from '../../../context/ToastContext'
+import { databaseErrorMessage, errorMessage } from '../../../lib/errors'
+import { normalizeMascotPack } from '../../../lib/mascot'
+import { supabase } from '../../../lib/supabase'
+import { uploadStoreImage } from '../../../lib/storage'
+import {
+  DEFAULT_STORE_THEME,
+  isHexColor,
+  normalizeHexColor,
+} from '../../../lib/storeTheme'
+import { cn } from '../../../lib/utils'
+import { adminEmailSchema } from '../../../lib/validation'
+import type { Store, StoreSettings } from '../../../types/domain'
+
+export interface SettingsFormState {
+  storeName: string
+  storeDescription: string
+  logoUrl: string
+  contactPhone: string
+  contactEmail: string
+  isOpen: boolean
+  closedMessage: string
+  homeDeliveryEnabled: boolean
+  pickupPointEnabled: boolean
+  pickupPointInfo: string
+  cashOnDeliveryEnabled: boolean
+  themePrimaryColor: string
+  themeSecondaryColor: string
+  themeAccentColor: string
+  mascotEnabled: boolean
+  mascotPack: string
+}
+
+export function formFromSettings(
+  settings: StoreSettings,
+  store: Store | null,
+): SettingsFormState {
+  return {
+    storeName: settings.store_name,
+    storeDescription: settings.store_description,
+    logoUrl: settings.logo_url || '',
+    contactPhone: settings.contact_phone || '',
+    contactEmail: settings.contact_email || '',
+    isOpen: settings.is_open,
+    closedMessage: settings.closed_message,
+    homeDeliveryEnabled: settings.home_delivery_enabled,
+    pickupPointEnabled: settings.pickup_point_enabled,
+    pickupPointInfo: settings.pickup_point_info || '',
+    cashOnDeliveryEnabled: settings.cash_on_delivery_enabled,
+    themePrimaryColor: normalizeHexColor(store?.theme_primary_color, DEFAULT_STORE_THEME.primary),
+    themeSecondaryColor: normalizeHexColor(store?.theme_secondary_color, DEFAULT_STORE_THEME.secondary),
+    themeAccentColor: normalizeHexColor(store?.theme_accent_color, DEFAULT_STORE_THEME.accent),
+    mascotEnabled: store?.mascot_enabled !== false,
+    mascotPack: normalizeMascotPack(store?.mascot_pack),
+  }
+}
+
+export function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+type FieldErrors = Partial<Record<keyof SettingsFormState, string>>
+
+interface SettingsFormContextValue {
+  form: SettingsFormState
+  setField: <K extends keyof SettingsFormState>(
+    key: K,
+    value: SettingsFormState[K],
+  ) => void
+  fieldErrors: FieldErrors
+  formError: string | null
+  saving: boolean
+  uploading: boolean
+  logoInputRef: React.RefObject<HTMLInputElement | null>
+  handleLogoFile: (file: File | undefined) => Promise<void>
+  save: () => Promise<void>
+  handleSubmit: (event: FormEvent<HTMLFormElement>) => void
+}
+
+const SettingsFormContext = createContext<SettingsFormContextValue | null>(null)
+
+export function SettingsFormProvider({
+  settings,
+  store,
+  storeId,
+  children,
+}: {
+  settings: StoreSettings
+  store: Store | null
+  storeId: string
+  children: ReactNode
+}) {
+  const { refresh } = useStoreSettingsContext()
+  const { showToast } = useToast()
+  const [form, setForm] = useState<SettingsFormState>(() =>
+    formFromSettings(settings, store),
+  )
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  const [formError, setFormError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const logoInputRef = useRef<HTMLInputElement>(null)
+
+  const setField = <K extends keyof SettingsFormState>(
+    key: K,
+    value: SettingsFormState[K],
+  ) => {
+    setForm((current) => ({ ...current, [key]: value }))
+    setFieldErrors((current) => ({ ...current, [key]: undefined }))
+    setFormError(null)
+  }
+
+  const handleLogoFile = async (file: File | undefined) => {
+    if (!file) return
+    setUploading(true)
+    try {
+      const url = await uploadStoreImage(file, 'branding', { storeId })
+      setField('logoUrl', url)
+      showToast('Logo uploaded. Save changes to publish it.')
+    } catch (uploadError) {
+      showToast(errorMessage(uploadError), 'error')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const save = async () => {
+    setFormError(null)
+
+    const nextErrors: FieldErrors = {}
+    const storeName = form.storeName.trim()
+    const storeDescription = form.storeDescription.trim()
+    const contactPhone = form.contactPhone.trim()
+    const contactEmail = form.contactEmail.trim()
+    const closedMessage = form.closedMessage.trim()
+    const pickupInfo = form.pickupPointInfo.trim()
+    const logoUrl = form.logoUrl.trim()
+    const themePrimaryColor = normalizeHexColor(form.themePrimaryColor, '')
+    const themeSecondaryColor = normalizeHexColor(form.themeSecondaryColor, '')
+    const themeAccentColor = normalizeHexColor(form.themeAccentColor, '')
+
+    if (storeName.length < 1 || storeName.length > 120) {
+      nextErrors.storeName = 'Enter a store name between 1 and 120 characters.'
+    }
+    if (storeDescription.length > 2000) {
+      nextErrors.storeDescription = 'Description must be 2000 characters or fewer.'
+    }
+    if (closedMessage.length > 1000) {
+      nextErrors.closedMessage = 'Closed message must be 1000 characters or fewer.'
+    }
+    if (contactPhone.length > 40) {
+      nextErrors.contactPhone = 'Phone number must be 40 characters or fewer.'
+    }
+    if (!adminEmailSchema.safeParse(contactEmail).success) {
+      nextErrors.contactEmail = 'Enter a valid email address or leave it empty.'
+    }
+    if (pickupInfo.length > 1000) {
+      nextErrors.pickupPointInfo = 'Pickup instructions must be 1000 characters or fewer.'
+    }
+    if (form.pickupPointEnabled && pickupInfo.length === 0) {
+      nextErrors.pickupPointInfo = 'Add pickup instructions before enabling pickup delivery.'
+    }
+    if (logoUrl && !isHttpUrl(logoUrl)) {
+      nextErrors.logoUrl = 'Enter a valid http(s) logo URL, or upload an image.'
+    }
+    if (!isHexColor(form.themePrimaryColor)) nextErrors.themePrimaryColor = 'Choose a valid primary color.'
+    if (!isHexColor(form.themeSecondaryColor)) nextErrors.themeSecondaryColor = 'Choose a valid secondary color.'
+    if (!isHexColor(form.themeAccentColor)) nextErrors.themeAccentColor = 'Choose a valid accent color.'
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors)
+      setFormError('Review the highlighted fields before saving.')
+      return
+    }
+
+    setSaving(true)
+    const [{ error: updateError }, { error: storeError }] = await Promise.all([
+      supabase
+        .from('store_settings')
+        .update({
+          store_name: storeName,
+          store_description: storeDescription,
+          logo_url: logoUrl || null,
+          contact_phone: contactPhone || null,
+          contact_email: contactEmail || null,
+          is_open: form.isOpen,
+          closed_message: closedMessage,
+          home_delivery_enabled: form.homeDeliveryEnabled,
+          pickup_point_enabled: form.pickupPointEnabled,
+          pickup_point_info: pickupInfo || null,
+          cash_on_delivery_enabled: form.cashOnDeliveryEnabled,
+        })
+        .eq('store_id', storeId),
+      supabase
+        .from('stores')
+        .update({
+          name: storeName,
+          theme_primary_color: themePrimaryColor,
+          theme_secondary_color: themeSecondaryColor,
+          theme_accent_color: themeAccentColor,
+          accent_color: themePrimaryColor,
+          mascot_enabled: form.mascotEnabled,
+          mascot_pack: normalizeMascotPack(form.mascotPack),
+        })
+        .eq('id', storeId),
+    ])
+    setSaving(false)
+
+    const saveError = updateError || storeError
+    if (saveError) {
+      const message = databaseErrorMessage(saveError.message)
+      setFormError(message)
+      showToast(message, 'error')
+      return
+    }
+
+    showToast('Store settings saved.')
+    refresh()
+  }
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void save()
+  }
+
+  return (
+    <SettingsFormContext.Provider
+      value={{
+        form,
+        setField,
+        fieldErrors,
+        formError,
+        saving,
+        uploading,
+        logoInputRef,
+        handleLogoFile,
+        save,
+        handleSubmit,
+      }}
+    >
+      {children}
+    </SettingsFormContext.Provider>
+  )
+}
+
+export function useSettingsForm(): SettingsFormContextValue {
+  const context = useContext(SettingsFormContext)
+  if (!context) {
+    throw new Error('useSettingsForm must be used inside SettingsFormProvider')
+  }
+  return context
+}
+
+export function SettingToggle({
+  checked,
+  onChange,
+  label,
+  description,
+  disabled = false,
+}: {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  label: string
+  description: string
+  disabled?: boolean
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 rounded-lg border border-edge p-3.5">
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-navy">{label}</p>
+        <p className="mt-0.5 text-xs leading-5 text-steel">{description}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className={cn(
+          'mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full border px-0.5 transition-colors disabled:opacity-50',
+          checked
+            ? 'border-brand-surface bg-brand-surface'
+            : 'border-edge bg-frost',
+        )}
+      >
+        <span
+          className={cn(
+            'h-5 w-5 rounded-full bg-paper shadow transition-transform',
+            checked ? 'translate-x-5' : 'translate-x-0',
+          )}
+        />
+      </button>
+    </div>
+  )
+}

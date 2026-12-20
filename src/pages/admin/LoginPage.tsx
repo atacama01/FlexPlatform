@@ -119,7 +119,7 @@ export function LoginPage() {
             Keep the shop running, one order at a time.
           </h1>
           <p className="mt-5 text-sm leading-7 text-brand-contrast/90">
-            Manage products, follow orders, set delivery fees for all 58 wilayas,
+            Manage products, follow orders, set delivery fees for all 69 wilayas,
             and publish your payment details - all from one private dashboard.
           </p>
         </div>

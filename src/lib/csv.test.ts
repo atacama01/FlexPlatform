@@ -11,6 +11,7 @@ const rates = [
   makeRate(6, 'Béjaïa'),
   makeRate(16, 'Alger'),
   makeRate(36, 'Tizi Ouzou'),
+  makeRate(69, 'El Abiodh Sidi Cheikh'),
 ]
 
 function makeRate(code: number, name: string): ShippingRate {
@@ -93,6 +94,15 @@ describe('parseShippingCsv', () => {
 
     expect(result.errors).toEqual([])
     expect(result.updates).toEqual([{ code: 16, home: null, pickup: null }])
+  })
+
+  it('accepts the newly added wilaya code 69', () => {
+    const csv =
+      'wilaya_code,wilaya_name,home_fee_dzd,pickup_fee_dzd\n69,El Abiodh Sidi Cheikh,700,500\n'
+    const result = parseShippingCsv(csv, rates)
+
+    expect(result.errors).toEqual([])
+    expect(result.updates).toEqual([{ code: 69, home: 700, pickup: 500 }])
   })
 
   it('accepts tab-delimited files, sep= lines, and extra header suffixes', () => {

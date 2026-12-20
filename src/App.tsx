@@ -27,6 +27,9 @@ const AdminLayout = lazy(() =>
 const CategoriesPage = lazy(() =>
   import('./pages/admin/CategoriesPage').then((m) => ({ default: m.CategoriesPage })),
 )
+const CustomizationPage = lazy(() =>
+  import('./pages/admin/CustomizationPage').then((m) => ({ default: m.CustomizationPage })),
+)
 const LoginPage = lazy(() =>
   import('./pages/admin/LoginPage').then((m) => ({ default: m.LoginPage })),
 )
@@ -121,6 +124,7 @@ export default function App() {
                   <Route path="products/new" element={<ProductEditorPage />} />
                   <Route path="products/:productId" element={<ProductEditorPage />} />
                   <Route path="categories" element={<CategoriesPage />} />
+                  <Route path="customization" element={<CustomizationPage />} />
                   <Route path="shipping" element={<ShippingPage />} />
                   <Route path="payments" element={<PaymentsPage />} />
                   <Route path="plan" element={<PlanPage />} />

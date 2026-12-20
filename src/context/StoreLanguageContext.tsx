@@ -326,6 +326,17 @@ const translations = {
     wilayaDjanet: 'جانت',
     wilayaElMghair: 'المغير',
     wilayaElMeniaa: 'المنيعة',
+    wilayaAflou: 'أفلوف',
+    wilayaBarika: 'بريكة',
+    wilayaElKantara: 'القنطرة',
+    wilayaBirElAter: 'بئر العاتر',
+    wilayaElAricha: 'العريشة',
+    wilayaKsarChellala: 'قصر الشلالة',
+    wilayaAinOuessara: 'عين وسارة',
+    wilayaMessaad: 'مسعد',
+    wilayaKsarElBoukhari: 'قصر البخاري',
+    wilayaBouSaada: 'بوسعادة',
+    wilayaElAbiodhSidiCheikh: 'الأبيض سيدي الشيخ',
   },
   ar: {
     english: 'English',
@@ -637,6 +648,17 @@ const translations = {
     wilayaDjanet: 'جانت',
     wilayaElMghair: 'المغير',
     wilayaElMeniaa: 'المنيعة',
+    wilayaAflou: 'أفلوف',
+    wilayaBarika: 'بريكة',
+    wilayaElKantara: 'القنطرة',
+    wilayaBirElAter: 'بئر العاتر',
+    wilayaElAricha: 'العريشة',
+    wilayaKsarChellala: 'قصر الشلالة',
+    wilayaAinOuessara: 'عين وسارة',
+    wilayaMessaad: 'مسعد',
+    wilayaKsarElBoukhari: 'قصر البخاري',
+    wilayaBouSaada: 'بوسعادة',
+    wilayaElAbiodhSidiCheikh: 'الأبيض سيدي الشيخ',
   },
 } as const
 
@@ -651,6 +673,8 @@ const arabicWilayaNames = [
   'خنشلة', 'سوق أهراس', 'تيبازة', 'ميلة', 'عين الدفلى', 'النعامة', 'عين تموشنت',
   'غرداية', 'غليزان', 'تيميمون', 'برج باجي مختار', 'أولاد جلال', 'بني عباس',
   'عين صالح', 'عين قزام', 'تقرت', 'جانت', 'المغير', 'المنيعة',
+  'أفلوف', 'بريكة', 'القنطرة', 'بئر العاتر', 'العريشة', 'قصر الشلالة',
+  'عين وسارة', 'مسعد', 'قصر البخاري', 'بوسعادة', 'الأبيض سيدي الشيخ',
 ]
 
 type LanguageContextValue = {

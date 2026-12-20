@@ -77,6 +77,11 @@ describe('validateCheckoutForm', () => {
   it('allows an empty optional email', () => {
     expect(validateCheckoutForm({ ...validForm, email: '' }).success).toBe(true)
   })
+
+  it('accepts wilaya codes through 69 and rejects 70', () => {
+    expect(validateCheckoutForm({ ...validForm, wilayaCode: '69' }).success).toBe(true)
+    expect(validateCheckoutForm({ ...validForm, wilayaCode: '70' }).success).toBe(false)
+  })
 })
 
 describe('parseNonNegativeInteger', () => {

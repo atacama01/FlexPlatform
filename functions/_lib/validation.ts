@@ -35,7 +35,7 @@ export const orderRequestSchema = z.object({
         (value) => value === '' || z.string().email().safeParse(value).success,
         'Enter a valid email address.',
       ),
-    wilayaCode: z.number().int().min(1).max(58),
+    wilayaCode: z.number().int().min(1).max(69),
     commune: z.string().trim().min(2, 'Enter your commune.').max(100),
     address: z.string().trim().min(5, 'Enter a detailed address.').max(300),
     notes: z.string().trim().max(1000, 'Notes are too long.'),

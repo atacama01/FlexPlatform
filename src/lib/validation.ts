@@ -54,7 +54,7 @@ const checkoutSchema = z.object({
     .string()
     .min(1, 'Choose a wilaya.')
     .refine(
-      (value) => Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 58,
+      (value) => Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 69,
       'Choose a valid wilaya.',
     ),
   commune: z

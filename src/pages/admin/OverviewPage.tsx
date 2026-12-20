@@ -248,7 +248,7 @@ export function OverviewPage() {
               <SparklesIcon className="h-4 w-4" /> View plans
             </Link>
             <Link
-              to="/admin/settings"
+              to="/admin/customization"
               className="inline-flex items-center gap-2 rounded-lg border border-edge bg-raised/80 px-4 py-2 text-xs font-semibold text-navy transition-colors hover:bg-raised"
             >
               Customize store
@@ -291,7 +291,7 @@ export function OverviewPage() {
             <Link to="/admin/shipping" className="block">
               <StatCard
                 label="Shipping configured"
-                value={`${data.shippingConfigured}/58`}
+                value={`${data.shippingConfigured}/69`}
                 hint="Wilayas with at least one delivery fee"
                 icon={<TruckIcon className="h-4 w-4" />}
                 className="h-full transition-shadow hover:shadow-md"
@@ -395,7 +395,7 @@ export function OverviewPage() {
                   <ChecklistItem
                     done={data.shippingConfigured > 0}
                     title="Set delivery fees"
-                    description={`${data.shippingConfigured} of 58 wilayas have a fee. Only configured wilayas can be ordered to.`}
+                    description={`${data.shippingConfigured} of 69 wilayas have a fee. Only configured wilayas can be ordered to.`}
                     link="/admin/shipping"
                   />
                   <ChecklistItem

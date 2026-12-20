@@ -14,7 +14,7 @@ const steps = [
   },
   {
     title: 'Apply the database migrations',
-    body: 'Link the project with the Supabase CLI and run supabase db push. The migrations create the schema, policies, functions, and the 58 wilayas.',
+    body: 'Link the project with the Supabase CLI and run supabase db push. The migrations create the schema, policies, functions, and the 69 wilayas.',
   },
   {
     title: 'Create the seller account',

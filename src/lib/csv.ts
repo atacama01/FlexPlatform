@@ -159,7 +159,7 @@ function parseCode(raw: string): number | null | undefined {
   if (!value) return null
   if (!/^\d+(?:\.0+)?$/.test(value)) return undefined
   const code = Number.parseInt(value, 10)
-  return code >= 1 && code <= 58 ? code : undefined
+  return code >= 1 && code <= 69 ? code : undefined
 }
 
 function parseFee(raw: string, label: string, rowNumber: number): number | null | string {
@@ -272,7 +272,7 @@ export function parseShippingCsv(input: string, rates: ShippingRate[]): Shipping
       const code = parseCode(codeRaw)
       if (code === undefined || code === null) {
         result.errors.push(
-          `Row ${rowNumber}: "${codeRaw}" is not a wilaya code from 1 to 58.`,
+          `Row ${rowNumber}: "${codeRaw}" is not a wilaya code from 1 to 69.`,
         )
         continue
       }

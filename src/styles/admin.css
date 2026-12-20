@@ -370,6 +370,51 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fs-brand) 20%, transparent);
 }
 
+.admin-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid color-mix(in srgb, var(--fs-border) 80%, transparent);
+  scrollbar-width: thin;
+}
+
+.admin-tab {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 0.65rem 0.95rem;
+  border-radius: 0.6rem 0.6rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--fs-text-muted);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.admin-tab:hover {
+  background: color-mix(in srgb, var(--fs-brand) 8%, transparent);
+  color: var(--fs-text);
+}
+
+.admin-tab[aria-selected='true'] {
+  color: var(--fs-admin-accent-text);
+  background: color-mix(in srgb, var(--fs-brand) 12%, var(--fs-surface));
+}
+
+.admin-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  right: 0.7rem;
+  bottom: -1px;
+  left: 0.7rem;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--fs-brand-strong);
+}
+
+.admin-tab:focus-visible {
+  outline: 2px solid var(--fs-brand-strong);
+  outline-offset: 2px;
+}
+
 @keyframes admin-aura-drift {
   from { transform: translate3d(-2%, -2%, 0) scale(1); }
   to { transform: translate3d(3%, 4%, 0) scale(1.08); }
@@ -415,6 +460,7 @@
 
   .admin-stat,
   .admin-mascot-card,
+  .admin-tab,
   .admin-row-link::before {
     transition: none !important;
   }
