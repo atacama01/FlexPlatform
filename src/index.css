@@ -1,0 +1,346 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --font-arabic: 'Cairo', 'Noto Sans Arabic', 'Tahoma', 'Arial', sans-serif;
+  --font-sans:
+    'Avenir Next', 'Segoe UI', ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --font-display:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia,
+    serif;
+
+  --color-ice: var(--fs-bg);
+  --color-paper: var(--fs-surface);
+  --color-navy: var(--fs-text);
+  --color-brand: var(--fs-brand);
+  --color-brand-dark: var(--fs-brand-strong);
+  --color-brand-surface: var(--fs-brand-surface);
+  --color-brand-surface-hover: var(--fs-brand-surface-hover);
+  --color-brand-contrast: var(--fs-brand-contrast);
+  --color-glacier: var(--fs-glacier);
+  --color-frost: var(--fs-soft);
+  --color-edge: var(--fs-border);
+  --color-steel: var(--fs-text-muted);
+  --color-accent: var(--fs-accent);
+  --color-accent-deep: var(--fs-accent-strong);
+  --color-horizon: var(--fs-highlight);
+  --color-danger: var(--fs-danger);
+  --color-danger-soft: var(--fs-danger-soft);
+  --color-danger-surface: var(--fs-danger-surface);
+  --color-danger-surface-hover: var(--fs-danger-surface-hover);
+  --color-info: var(--fs-info);
+  --color-info-soft: var(--fs-info-soft);
+  --color-success: var(--fs-success);
+  --color-success-soft: var(--fs-success-soft);
+  --color-warning: var(--fs-warning);
+  --color-warning-soft: var(--fs-warning-soft);
+
+  --radius-card: 1.35rem;
+  --shadow-soft: 0 24px 60px -36px rgba(4, 32, 46, 0.35);
+  --shadow-card: 0 12px 36px -24px rgba(4, 32, 46, 0.28);
+}
+
+:root {
+  color-scheme: light;
+  --fs-bg: #e1f2fa;
+  --fs-surface: #f8fcfe;
+  --fs-raised: #ffffff;
+  --fs-soft: #cfe9f6;
+  --fs-text: #04202e;
+  --fs-text-muted: #4a6678;
+  --fs-text-subtle: #5b7787;
+  --fs-border: #bfddec;
+  --fs-border-strong: #98d5ee;
+  --fs-brand: #0f5e83;
+  --fs-brand-strong: #0a3c55;
+  --fs-brand-surface: #0f5e83;
+  --fs-brand-surface-hover: #0b4a68;
+  --fs-brand-contrast: #f8fcfe;
+  --fs-accent: #0f6f96;
+  --fs-accent-strong: #0a3c55;
+  --fs-highlight: #4fb3da;
+  --fs-glacier: #98d5ee;
+  --fs-danger: #a8271f;
+  --fs-danger-soft: #fdeae8;
+  --fs-danger-surface: #a8271f;
+  --fs-danger-surface-hover: #8f1f19;
+  --fs-info: #0b5e78;
+  --fs-info-soft: #e6f5fb;
+  --fs-success: #176b45;
+  --fs-success-soft: #e8f7ef;
+  --fs-warning: #7a5200;
+  --fs-warning-soft: #fff6e5;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --fs-bg: #061a24;
+  --fs-surface: #0b2733;
+  --fs-raised: #103240;
+  --fs-soft: #153b4c;
+  --fs-text: #eaf6fb;
+  --fs-text-muted: #a9c7d6;
+  --fs-text-subtle: #86a9ba;
+  --fs-border: #356b81;
+  --fs-border-strong: #4b8ba4;
+  --fs-brand: #7fd3f1;
+  --fs-brand-strong: #a5e2f8;
+  --fs-brand-surface: #0f6f96;
+  --fs-brand-surface-hover: #0b5e80;
+  --fs-brand-contrast: #f8fcfe;
+  --fs-accent: #6cc8ea;
+  --fs-accent-strong: #9adcf4;
+  --fs-highlight: #4fb3da;
+  --fs-glacier: #5db6d6;
+  --fs-danger: #ff9a92;
+  --fs-danger-soft: #3b1d1d;
+  --fs-danger-surface: #b3362d;
+  --fs-danger-surface-hover: #c0392b;
+  --fs-info: #8edcf7;
+  --fs-info-soft: #0c3544;
+  --fs-success: #8fe3b6;
+  --fs-success-soft: #10392b;
+  --fs-warning: #ffd28a;
+  --fs-warning-soft: #3a2c12;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    background: var(--fs-bg);
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--fs-bg);
+    color: var(--fs-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Arabic readability: avoid forced Latin letter-spacing and use Arabic font for display headings. */
+  html[lang='ar'] body {
+    font-family: var(--font-arabic);
+    line-height: 1.65;
+  }
+
+  html[lang='ar'] .font-display {
+    font-family: var(--font-arabic);
+    letter-spacing: normal !important;
+  }
+
+  html[lang='ar'] [class*='tracking-'] {
+    letter-spacing: normal !important;
+  }
+
+  ::selection {
+    background: var(--fs-brand-surface);
+    color: var(--fs-brand-contrast);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fs-accent);
+    outline-offset: 3px;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--fs-text);
+    -webkit-box-shadow: 0 0 0 1000px var(--fs-raised) inset;
+    caret-color: var(--fs-text);
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+
+  img {
+    background-color: var(--fs-soft);
+  }
+}
+
+@layer components {
+  .surface {
+    background: var(--fs-surface);
+    border: 1px solid var(--fs-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .field-base,
+  .admin-field {
+    width: 100%;
+    border-radius: 0.8rem;
+    border: 1px solid var(--fs-border-strong);
+    background: var(--fs-raised);
+    padding: 0.68rem 0.85rem;
+    color: var(--fs-text);
+    font-size: 0.925rem;
+    line-height: 1.4rem;
+    transition:
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .field-base::placeholder,
+  .admin-field::placeholder {
+    color: var(--fs-text-subtle);
+  }
+
+  .field-base:focus,
+  .admin-field:focus {
+    border-color: var(--fs-brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fs-glacier) 35%, transparent);
+    outline: none;
+  }
+
+  .field-base:disabled,
+  .admin-field:disabled {
+    cursor: not-allowed;
+    background: var(--fs-soft);
+    color: var(--fs-text-subtle);
+  }
+
+  .field-error {
+    border-color: color-mix(in srgb, var(--fs-danger) 60%, transparent);
+  }
+
+  .admin-field {
+    border-radius: 0.65rem;
+    padding: 0.62rem 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.35rem;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes soft-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-toast-in {
+  animation: toast-in 180ms ease-out both;
+}
+
+.animate-soft-fade {
+  animation: soft-fade 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* Product landing page motion */
+@keyframes landing-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes landing-float-tilt {
+  0%, 100% { transform: rotate(-16deg) translateY(0px) translateX(0px); }
+  25% { transform: rotate(-14.5deg) translateY(-14px) translateX(4px); }
+  50% { transform: rotate(-17deg) translateY(-6px) translateX(-2px); }
+  75% { transform: rotate(-15deg) translateY(-16px) translateX(3px); }
+}
+@keyframes landing-scroll-dot {
+  0% { transform: translateY(0); opacity: 0.2; }
+  35% { opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
+}
+@keyframes flexy-bob {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  30% { transform: translateY(-5px) rotate(-1.5deg); }
+  70% { transform: translateY(-2px) rotate(1.5deg); }
+}
+@keyframes flexy-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12) rotate(-4deg); }
+  100% { transform: scale(1); }
+}
+.landing-reveal {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-y, 28px), 0);
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.landing-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.landing-float {
+  animation: landing-float 7s ease-in-out infinite;
+}
+.landing-float-tilt {
+  animation: landing-float-tilt 8s ease-in-out infinite;
+  transform-origin: center center;
+  will-change: transform;
+}
+.landing-scroll-dot {
+  animation: landing-scroll-dot 1.8s ease-in-out infinite;
+}
+.flexy-mascot-bob {
+  animation: flexy-bob 3.6s ease-in-out infinite;
+  transform-origin: 50% 85%;
+  will-change: transform;
+}
+.flexy-mascot-pop {
+  animation: flexy-pop 220ms ease-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .landing-float,
+  .landing-float-tilt,
+  .landing-scroll-dot,
+  .flexy-mascot-bob,
+  .flexy-mascot-pop {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,20 @@
+# Server-only secrets for Cloudflare Pages Functions.
+# In production, add these as encrypted environment variables in the
+# Cloudflare Pages project. Locally, copy this file to `.dev.vars`.
+SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
+
+# Optional email notifications (Resend). The store works without these.
+RESEND_API_KEY=
+SELLER_EMAIL=owner@example.com
+EMAIL_FROM=Flex Store <orders@your-verified-domain.com>
+# Set to "true" only after verifying a domain in Resend.
+CUSTOMER_EMAILS_ENABLED=false
+
+# Public URL used in email links (no trailing slash).
+# Use the URL where the storefront runs: Vite uses 5173; a Wrangler-only
+# preview uses 8788.
+SITE_URL=http://localhost:5173
+
+# A long random string used to hash customer IPs for rate limiting.
+IP_HASH_SALT=replace-with-a-long-random-string

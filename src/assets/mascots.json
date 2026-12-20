@@ -1,0 +1,18 @@
+{
+  "poses": ["idle","typing","eyes-closed","peek","look-left","look-right","happy","surprised","wave","point","cart","search","delivery","wishlist","payment","cod","call"],
+  "mascots": [
+    {"key":"flexy","name":"Flexy","role":"Platform brand mascot (default)","niche":"all","path":"flexy/svg/"},
+    {"key":"fennec","name":"Fennec","role":"Welcome host, general stores (has dress-up)","niche":"general","path":"fennec/svg/"},
+    {"key":"wassel","name":"Wassel","role":"Delivery and order status","niche":"delivery","path":"wassel/svg/"},
+    {"key":"berrad","name":"Berrad","role":"Customization and deals","niche":"fashion","path":"berrad/svg/"},
+    {"key":"robodrop","name":"RoboDrop","role":"Pickup and payment steps, tech","niche":"tech","path":"robodrop/svg/"},
+    {"key":"cat","name":"Cat","role":"Beauty, kids, home","niche":"beauty","path":"cat/svg/"},
+    {"key":"hanger","name":"Hanger","role":"Clothing stores","niche":"clothes","path":"hanger/svg/"},
+    {"key":"sneaker","name":"Sneaker","role":"Shoes and sneakers","niche":"shoes","path":"sneaker/svg/"},
+    {"key":"perfume","name":"Perfume","role":"Perfume, oud and beauty gifts","niche":"perfume","path":"perfume/svg/"},
+    {"key":"phone","name":"Phone","role":"Phones and electronics","niche":"electronics","path":"phone/svg/"},
+    {"key":"date","name":"Date","role":"Dates, sweets and food","niche":"food","path":"date/svg/"},
+    {"key":"chick","name":"Chick","role":"Baby and kids","niche":"baby","path":"chick/svg/"},
+    {"key":"camel","name":"Camel (Jmel)","role":"Delivery and Sahara, parcels","niche":"delivery","path":"camel/svg/"}
+  ]
+}
