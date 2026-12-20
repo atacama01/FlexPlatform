@@ -24,6 +24,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { databaseErrorMessage } from '../../lib/errors'
 import { formatDzd } from '../../lib/format'
 import { supabase } from '../../lib/supabase'
+import { deleteUnreferencedImages } from '../../lib/storage'
 import { cn, foldText } from '../../lib/utils'
 import type { Category, Product } from '../../types/domain'
 
@@ -118,6 +119,12 @@ export function ProductsPage() {
 
   const handleDelete = async () => {
     if (!deleteTarget) return
+    const images = [
+      ...(deleteTarget.image_urls || []),
+      deleteTarget.image_url,
+      deleteTarget.landing_image_url,
+    ].filter((url): url is string => typeof url === 'string' && url.trim() !== '')
+
     setDeleting(true)
     const { error: deleteError } = await supabase
       .from('products')
@@ -128,6 +135,12 @@ export function ProductsPage() {
     if (deleteError) {
       showToast(databaseErrorMessage(deleteError.message), 'error')
       return
+    }
+
+    if (storeId) {
+      void deleteUnreferencedImages(storeId, images).catch((cleanupError: unknown) => {
+        console.warn('Could not remove the deleted product images.', cleanupError)
+      })
     }
 
     const name = deleteTarget.name

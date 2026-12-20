@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { sendOrderEmails } from '../functions/_lib/email'
+import {
+  resolveSellerRecipient,
+  sellerEmailsAllowed,
+  sendOrderEmails,
+} from '../functions/_lib/email'
 import type { Env, RpcOrder } from '../functions/_lib/types'
 
 const order: RpcOrder = {
@@ -36,9 +40,16 @@ function validEnv(overrides: Partial<Env> = {}): Env {
   return {
     RESEND_API_KEY: 're_test_key',
     EMAIL_FROM: 'Flex Store <orders@example.com>',
-    SELLER_EMAIL: 'seller@example.com',
-    CUSTOMER_EMAILS_ENABLED: 'false',
     SITE_URL: 'https://store.example.com',
+    ...overrides,
+  }
+}
+
+function options(overrides: Partial<Parameters<typeof sendOrderEmails>[4]> = {}) {
+  return {
+    plan: 'starter',
+    sellerRecipient: 'owner@example.com',
+    customerEmailsEnabled: false,
     ...overrides,
   }
 }
@@ -72,33 +83,94 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe('sellerEmailsAllowed', () => {
+  it('only allows Starter and Pro plans', () => {
+    expect(sellerEmailsAllowed('free')).toBe(false)
+    expect(sellerEmailsAllowed('starter')).toBe(true)
+    expect(sellerEmailsAllowed('pro')).toBe(true)
+    expect(sellerEmailsAllowed(undefined)).toBe(false)
+  })
+})
+
+describe('resolveSellerRecipient', () => {
+  it('uses the first valid address and ignores blank or malformed values', () => {
+    expect(
+      resolveSellerRecipient([
+        '  ',
+        'not-an-email',
+        ' orders@example.com ',
+        'owner@example.com',
+      ]),
+    ).toBe('orders@example.com')
+    expect(resolveSellerRecipient([null, undefined, ''])).toBeNull()
+  })
+})
+
 describe('sendOrderEmails', () => {
+  it('skips seller emails on the Free plan without contacting Resend', async () => {
+    const fetchMock = mockResend()
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+
+    await sendOrderEmails(
+      validEnv(),
+      order,
+      'Flex Store',
+      'https://store.example.com',
+      options({ plan: 'free' }),
+    )
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(info).toHaveBeenCalledWith(expect.stringContaining('not included in this plan'))
+  })
+
   it('skips a seller notification when email is not configured', async () => {
     const fetchMock = mockResend()
     const info = vi.spyOn(console, 'info').mockImplementation(() => {})
 
-    await sendOrderEmails(validEnv({ RESEND_API_KEY: '' }), order, 'Flex Store', 'https://store.example.com')
+    await sendOrderEmails(
+      validEnv({ RESEND_API_KEY: '' }),
+      order,
+      'Flex Store',
+      'https://store.example.com',
+      options(),
+    )
 
     expect(fetchMock).not.toHaveBeenCalled()
     expect(info).toHaveBeenCalledWith(expect.stringContaining('missing RESEND_API_KEY'))
   })
 
-  it('sends the seller notification and uses the Settings contact email as fallback', async () => {
+  it('skips when there is no seller recipient', async () => {
+    const fetchMock = mockResend()
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+
+    await sendOrderEmails(
+      validEnv(),
+      order,
+      'Flex Store',
+      'https://store.example.com',
+      options({ sellerRecipient: null }),
+    )
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(info).toHaveBeenCalledWith(expect.stringContaining('missing notification email'))
+  })
+
+  it('sends the seller notification to the resolved recipient', async () => {
     const fetchMock = mockResend()
     vi.spyOn(console, 'info').mockImplementation(() => {})
 
     await sendOrderEmails(
-      validEnv({ SELLER_EMAIL: '' }),
+      validEnv(),
       order,
       'Flex Store',
       'https://store.example.com/',
-      'owner@example.com',
+      options({ sellerRecipient: 'seller@example.com' }),
     )
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock.mock.calls[0]?.[0]).toBe('https://api.resend.com/emails')
     const email = sentEmail(fetchMock, 0)
-    expect(email.to).toEqual(['owner@example.com'])
+    expect(email.to).toEqual(['seller@example.com'])
     expect(email.reply_to).toEqual(['customer@example.com'])
     expect(email.subject).toBe('New Flex Store order ORD-2026-0001')
     expect(email.html).toContain('Laptop Stand Metal')
@@ -106,7 +178,7 @@ describe('sendOrderEmails', () => {
     expect(email.text).toContain('https://store.example.com/admin/orders/' + order.id)
   })
 
-  it('sends a customer confirmation only when it is enabled', async () => {
+  it('sends a customer confirmation only when it is enabled and distinct', async () => {
     const fetchMock = mockResend()
     vi.spyOn(console, 'info').mockImplementation(() => {})
 
@@ -115,14 +187,28 @@ describe('sendOrderEmails', () => {
       order,
       'Flex Store',
       'https://store.example.com',
-      undefined,
-      true,
+      options({ plan: 'pro', customerEmailsEnabled: true }),
     )
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(sentEmail(fetchMock, 0).to).toEqual(['seller@example.com'])
+    expect(sentEmail(fetchMock, 0).to).toEqual(['owner@example.com'])
     expect(sentEmail(fetchMock, 1).to).toEqual(['customer@example.com'])
     expect(sentEmail(fetchMock, 1).subject).toBe('Order ORD-2026-0001 received')
+  })
+
+  it('does not email the same address twice when the customer is the seller', async () => {
+    const fetchMock = mockResend()
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+
+    await sendOrderEmails(
+      validEnv(),
+      order,
+      'Flex Store',
+      'https://store.example.com',
+      options({ customerEmailsEnabled: true, sellerRecipient: 'CUSTOMER@example.com' }),
+    )
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('rejects when Resend declines the seller notification', async () => {
@@ -130,7 +216,7 @@ describe('sendOrderEmails', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {})
 
     await expect(
-      sendOrderEmails(validEnv(), order, 'Flex Store', 'https://store.example.com'),
+      sendOrderEmails(validEnv(), order, 'Flex Store', 'https://store.example.com', options()),
     ).rejects.toThrow('Resend responded with 400')
   })
 })

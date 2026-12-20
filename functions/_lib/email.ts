@@ -1,5 +1,26 @@
 import type { Env, RpcOrder } from './types'
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** Free stores see new orders in the dashboard but never send seller emails. */
+export function sellerEmailsAllowed(plan: string | null | undefined): boolean {
+  return plan === 'starter' || plan === 'pro'
+}
+
+/**
+ * Pick the first usable seller address. Candidates are ordered by priority by
+ * the caller: notification email, owner account email, public contact email.
+ */
+export function resolveSellerRecipient(
+  candidates: Array<string | null | undefined>,
+): string | null {
+  for (const candidate of candidates) {
+    const value = candidate?.trim()
+    if (value && EMAIL_PATTERN.test(value)) return value
+  }
+  return null
+}
+
 function escapeHtml(value: string | null | undefined): string {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -175,23 +196,35 @@ async function sendWithResend(
   return body?.id ?? null
 }
 
+export interface OrderEmailOptions {
+  plan: string | null | undefined
+  sellerRecipient: string | null | undefined
+  customerEmailsEnabled: boolean
+}
+
 export async function sendOrderEmails(
   env: Env,
   order: RpcOrder,
   storeName: string,
   siteUrl: string,
-  sellerEmail?: string | null,
-  customerEmailsEnabled = false,
+  options: OrderEmailOptions,
 ): Promise<void> {
+  if (!sellerEmailsAllowed(options.plan)) {
+    console.info(
+      `[email] skipped for ${order.order_number}: seller emails are not included in this plan.`,
+    )
+    return
+  }
+
   const apiKey = env.RESEND_API_KEY?.trim()
   const from = env.EMAIL_FROM?.trim()
-  const recipient = (env.SELLER_EMAIL || sellerEmail || '').trim()
+  const recipient = options.sellerRecipient?.trim()
 
   if (!apiKey || !from || !recipient) {
     const missing = [
       !apiKey && 'RESEND_API_KEY',
       !from && 'EMAIL_FROM',
-      !recipient && 'SELLER_EMAIL (or Settings contact email)',
+      !recipient && 'notification email (or owner / contact email)',
     ].filter(Boolean)
     console.info(
       `[email] skipped for ${order.order_number}: missing ${missing.join(', ')}.`,
@@ -229,9 +262,10 @@ export async function sendOrderEmails(
   )
 
   if (
-    customerEmailsEnabled &&
+    options.customerEmailsEnabled &&
     order.customer_email &&
-    order.customer_email.length > 0
+    order.customer_email.trim() !== '' &&
+    order.customer_email.trim().toLowerCase() !== recipient.toLowerCase()
   ) {
     try {
       const customerMessageId = await sendWithResend(

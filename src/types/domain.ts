@@ -79,6 +79,7 @@ export interface StoreSettings {
   logo_url: string | null
   contact_phone: string | null
   contact_email: string | null
+  notification_email: string | null
   currency: string
   is_open: boolean
   closed_message: string

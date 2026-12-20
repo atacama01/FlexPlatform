@@ -5,11 +5,10 @@ SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
 
 # Optional email notifications (Resend). The store works without these.
+# Seller emails are sent on Starter and Pro only. The recipient is configured
+# per store in Settings -> Contact & opening -> Order notification email.
 RESEND_API_KEY=
-SELLER_EMAIL=owner@example.com
 EMAIL_FROM=Flex Store <orders@your-verified-domain.com>
-# Set to "true" only after verifying a domain in Resend.
-CUSTOMER_EMAILS_ENABLED=false
 
 # Public URL used in email links (no trailing slash).
 # Use the URL where the storefront runs: Vite uses 5173; a Wrangler-only

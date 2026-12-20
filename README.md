@@ -153,9 +153,9 @@ For a production-like preview without Vite, open <http://localhost:8788> after `
 | `SITE_URL` | Recommended | Public site URL used in dashboard links in emails. |
 | `IP_HASH_SALT` | Recommended | Salt for hashing customer IPs for rate limiting. |
 | `RESEND_API_KEY` | No | Resend API key. Emails are skipped without it. |
-| `SELLER_EMAIL` | No | Where new-order notifications go. |
 | `EMAIL_FROM` | No | Verified Resend sender, e.g. `Flex Store <orders@example.com>`. |
-| `CUSTOMER_EMAILS_ENABLED` | No | Set to `true` to send customer confirmations. |
+
+Seller emails are sent only on Starter and Pro. The recipient is the store's **Settings → Contact & opening → Order notification email**, falling back to the store owner's account email and then the public contact email. Customer confirmations are controlled by the Pro plan flag in the database, not an environment variable.
 
 ## Scripts
 

@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { sendOrderEmails } from '../_lib/email'
+import { resolveSellerRecipient, sendOrderEmails } from '../_lib/email'
 import type { Env, RpcOrder, RpcResult } from '../_lib/types'
 import {
   orderRequestSchema,
@@ -231,13 +231,24 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   // Trust the store resolved by the RPC rather than any client value.
   const storeId = order.store_id || result.store?.id
-  const { data: settings } = storeId
-    ? await admin
-        .from('store_settings')
-        .select('store_name, contact_email')
-        .eq('store_id', storeId)
-        .maybeSingle()
-    : { data: null }
+  const [settingsResult, storeResult] = await Promise.all([
+    storeId
+      ? admin
+          .from('store_settings')
+          .select('store_name, contact_email, notification_email')
+          .eq('store_id', storeId)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    storeId
+      ? admin
+          .from('stores')
+          .select('plan, owner_user_id')
+          .eq('id', storeId)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+  ])
+  const settings = settingsResult.data
+  const store = storeResult.data
 
   const storeName = settings?.store_name || result.store?.name || 'Flex Store'
   const siteUrl = env.SITE_URL || new URL(request.url).origin
@@ -249,15 +260,27 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     return jsonResponse({ order: normalizeOrder(order) }, 201)
   }
 
+  let ownerEmail: string | null = null
+  if (store?.owner_user_id) {
+    const { data: owner, error: ownerError } = await admin.auth.admin.getUserById(
+      store.owner_user_id,
+    )
+    if (ownerError) {
+      console.warn(`[email] could not resolve owner email for ${order.order_number}`, ownerError.message)
+    }
+    ownerEmail = owner?.user?.email ?? null
+  }
+
   waitUntil(
-    sendOrderEmails(
-      env,
-      order,
-      storeName,
-      siteUrl,
-      settings?.contact_email,
-      result.store?.customer_emails_enabled ?? false,
-    ).catch((error: unknown) => {
+    sendOrderEmails(env, order, storeName, siteUrl, {
+      plan: store?.plan,
+      sellerRecipient: resolveSellerRecipient([
+        settings?.notification_email,
+        ownerEmail,
+        settings?.contact_email,
+      ]),
+      customerEmailsEnabled: result.store?.customer_emails_enabled ?? false,
+    }).catch((error: unknown) => {
       console.error(
         `[email] notification failed for ${order.order_number}`,
         error instanceof Error ? error.message : error,

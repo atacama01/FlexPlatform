@@ -36,17 +36,17 @@ Add these as encrypted runtime variables in the Pages project:
 | Name | Example |
 |---|---|
 | `RESEND_API_KEY` | `re_...` |
-| `SELLER_EMAIL` | `owner@example.com` |
 | `EMAIL_FROM` | `Flex Store <orders@mail.example.com>` |
-| `CUSTOMER_EMAILS_ENABLED` | `false` initially |
 
-`RESEND_API_KEY` and `EMAIL_FROM` are required. The seller recipient comes from `SELLER_EMAIL`, falling back to **Settings → Contact email** when the secret is empty. If neither is set, emails are skipped with a log line naming the missing values.
+`RESEND_API_KEY` and `EMAIL_FROM` are required to send. There is no global seller address: each store resolves its own recipient, in this order:
 
-Set `CUSTOMER_EMAILS_ENABLED=true` only after:
+1. **Settings → Contact & opening → Order notification email**
+2. The store owner's account email
+3. **Settings → Contact & opening → Email address** (the public contact address)
 
-- The sending domain is verified.
-- You are comfortable sending customer confirmations.
-- You have checked the customer email field is optional and validated.
+If none is usable, emails are skipped with a log line naming the missing values. A super admin only receives order emails for stores they own.
+
+Seller notifications are sent **only on Starter and Pro**. Free stores see orders in the dashboard but send no mail, which keeps Resend usage within the free tier. Customer confirmations are enabled only for Pro via the plan flag in the database; no environment variable is needed. Verify the sending domain before relying on customer confirmations.
 
 ## 4. What is sent
 
@@ -62,7 +62,7 @@ Set `CUSTOMER_EMAILS_ENABLED=true` only after:
 
 - Subject: `Order ORD-YYYY-NNNN received`
 - Store name, order number, item table, totals, delivery and payment summary.
-- Sent only when the customer supplied an email address and `CUSTOMER_EMAILS_ENABLED=true`.
+- Sent only on Pro, when the customer supplied an email address distinct from the seller recipient.
 
 No passwords, tokens, or service keys are included in emails.
 
@@ -78,7 +78,7 @@ Cloudflare may terminate a `waitUntil` task if the worker is evicted, but the or
 
 ### Local development
 
-- Order emails are skipped unless `RESEND_API_KEY` and `EMAIL_FROM` are set in `.dev.vars`, plus a seller recipient (`SELLER_EMAIL` or the dashboard contact email).
+- Order emails are skipped unless `RESEND_API_KEY` and `EMAIL_FROM` are set in `.dev.vars`, the store is Starter or Pro, and a seller recipient can be resolved (notification email, owner email, or dashboard contact email).
 - To test without sending real mail, leave Resend empty and watch the Function log for `[email] skipped`.
 - Supabase Auth emails (password recovery, invitations) are separate. Locally they appear in Mailpit at <http://127.0.0.1:54324>, not in Resend.
 
@@ -97,11 +97,11 @@ Cloudflare may terminate a `waitUntil` task if the worker is evicted, but the or
 
 | Symptom | Check |
 |---|---|
-| `[email] skipped ... missing ...` | The log names each missing value: `RESEND_API_KEY`, `EMAIL_FROM`, or a seller recipient (`SELLER_EMAIL` / Settings contact email). |
+| `[email] skipped ... missing ...` | The log names each missing value: `RESEND_API_KEY`, `EMAIL_FROM`, or a seller recipient (notification / owner / contact email). |
 | `Resend responded with 403` | The API key is invalid, restricted, or the sender domain is not verified. |
 | `Resend responded with 422` | The from address or recipient is invalid, or the domain does not allow that sender. |
-| Seller email arrives, customer email does not | `CUSTOMER_EMAILS_ENABLED` is not `true`, or the customer left email empty. |
+| Seller email arrives, customer email does not | The store is not on Pro, the customer left email empty, or the customer email equals the seller address. |
 | Customer email goes to spam | Verify SPF/DKIM/DMARC, warm the domain, and avoid URL shorteners. |
 | Duplicate emails | Confirm the idempotent-retry guard and the Resend idempotency key are present; do not remove either. |
 | `401 restricted_api_key` from a management endpoint | The key has sending-only permission. That is fine for order emails; use a full-access key only for dashboard/API management tasks. |
-| Emails stopped after a plan limit | Check the Resend dashboard for the daily/monthly quota. Orders are unaffected. |
+| No seller email on a Free store | Expected: Free plans send no mail. Upgrade to Starter or Pro. Orders are unaffected. |

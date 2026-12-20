@@ -2,11 +2,9 @@ export interface Env {
   SUPABASE_URL?: string
   SUPABASE_SERVICE_ROLE_KEY?: string
   RESEND_API_KEY?: string
-  SELLER_EMAIL?: string
   EMAIL_FROM?: string
   SITE_URL?: string
   IP_HASH_SALT?: string
-  CUSTOMER_EMAILS_ENABLED?: string
 }
 
 export interface RpcOrderItem {

@@ -74,6 +74,18 @@ export function ContactOpeningTab() {
             onChange={(event) => setField('contactEmail', event.target.value)}
             error={fieldErrors.contactEmail}
             placeholder="hello@example.com"
+            hint="Public address shown to customers."
+          />
+          <Input
+            variant="admin"
+            label="Order notification email"
+            type="email"
+            maxLength={254}
+            value={form.notificationEmail}
+            onChange={(event) => setField('notificationEmail', event.target.value)}
+            error={fieldErrors.notificationEmail}
+            placeholder="orders@example.com"
+            hint="Where new-order emails go on Starter and Pro. Leave empty to use your account email."
           />
         </div>
       </section>

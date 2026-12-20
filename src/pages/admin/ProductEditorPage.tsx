@@ -24,7 +24,7 @@ import { supabase } from '../../lib/supabase'
 import { formatImageSize } from '../../lib/imageCompression'
 import { fetchStoreUsage } from '../../lib/limits'
 import { isPngImageUrl } from '../../lib/productLanding'
-import { MAX_PRODUCT_IMAGES, uploadStoreImage, uploadStoreImages, validateImageFile } from '../../lib/storage'
+import { deleteUnreferencedImages, MAX_PRODUCT_IMAGES, uploadStoreImage, uploadStoreImages, validateImageFile } from '../../lib/storage'
 import { parseNonNegativeInteger } from '../../lib/validation'
 import { normalizePriceTiers, validatePriceTiers, type PriceTier } from '../../lib/priceTiers'
 import type { Category, Product } from '../../types/domain'
@@ -111,12 +111,19 @@ export function ProductEditorPage() {
   const [landingImageError, setLandingImageError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const landingFileInputRef = useRef<HTMLInputElement>(null)
+  const originalImagesRef = useRef<string[]>([])
 
   useDocumentTitle(isNew ? 'New product' : data?.product?.name || 'Edit product')
 
   useEffect(() => {
     if (!data) return
     setInitialized(false)
+    originalImagesRef.current = data.product
+      ? [...new Set([
+          ...productImageUrls(data.product),
+          ...(data.product.landing_image_url ? [data.product.landing_image_url] : []),
+        ])]
+      : []
     if (data.product) {
       setForm({
         name: data.product.name,
@@ -419,6 +426,14 @@ export function ProductEditorPage() {
       setFormError(message)
       showToast(message, 'error')
       return
+    }
+
+    const keptImages = new Set([...imageUrls, landingImageUrl].filter(Boolean))
+    const removedImages = originalImagesRef.current.filter((url) => !keptImages.has(url))
+    if (storeId && removedImages.length > 0) {
+      void deleteUnreferencedImages(storeId, removedImages).catch((cleanupError: unknown) => {
+        console.warn('Could not remove the unused product images.', cleanupError)
+      })
     }
 
     showToast(isNew ? 'Product created.' : 'Product saved.')

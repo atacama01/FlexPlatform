@@ -58,9 +58,7 @@ SITE_URL=https://flexstore-ivn.pages.dev
 IP_HASH_SALT=<long random string>
 # Optional email settings:
 RESEND_API_KEY=
-SELLER_EMAIL=
 EMAIL_FROM=
-CUSTOMER_EMAILS_ENABLED=false
 ```
 
 Both files are ignored by `.gitignore`. Never commit them.

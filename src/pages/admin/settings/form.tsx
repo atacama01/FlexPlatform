@@ -11,7 +11,7 @@ import { useToast } from '../../../context/ToastContext'
 import { databaseErrorMessage, errorMessage } from '../../../lib/errors'
 import { normalizeMascotPack } from '../../../lib/mascot'
 import { supabase } from '../../../lib/supabase'
-import { uploadStoreImage } from '../../../lib/storage'
+import { deleteUnreferencedImages, uploadStoreImage } from '../../../lib/storage'
 import {
   DEFAULT_STORE_THEME,
   isHexColor,
@@ -27,6 +27,7 @@ export interface SettingsFormState {
   logoUrl: string
   contactPhone: string
   contactEmail: string
+  notificationEmail: string
   isOpen: boolean
   closedMessage: string
   homeDeliveryEnabled: boolean
@@ -50,6 +51,7 @@ export function formFromSettings(
     logoUrl: settings.logo_url || '',
     contactPhone: settings.contact_phone || '',
     contactEmail: settings.contact_email || '',
+    notificationEmail: settings.notification_email || '',
     isOpen: settings.is_open,
     closedMessage: settings.closed_message,
     homeDeliveryEnabled: settings.home_delivery_enabled,
@@ -113,6 +115,7 @@ export function SettingsFormProvider({
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [replacedLogo, setReplacedLogo] = useState<string | null>(null)
   const logoInputRef = useRef<HTMLInputElement>(null)
 
   const setField = <K extends keyof SettingsFormState>(
@@ -129,6 +132,7 @@ export function SettingsFormProvider({
     setUploading(true)
     try {
       const url = await uploadStoreImage(file, 'branding', { storeId })
+      if (form.logoUrl && form.logoUrl !== url) setReplacedLogo(form.logoUrl)
       setField('logoUrl', url)
       showToast('Logo uploaded. Save changes to publish it.')
     } catch (uploadError) {
@@ -146,6 +150,7 @@ export function SettingsFormProvider({
     const storeDescription = form.storeDescription.trim()
     const contactPhone = form.contactPhone.trim()
     const contactEmail = form.contactEmail.trim()
+    const notificationEmail = form.notificationEmail.trim()
     const closedMessage = form.closedMessage.trim()
     const pickupInfo = form.pickupPointInfo.trim()
     const logoUrl = form.logoUrl.trim()
@@ -167,6 +172,9 @@ export function SettingsFormProvider({
     }
     if (!adminEmailSchema.safeParse(contactEmail).success) {
       nextErrors.contactEmail = 'Enter a valid email address or leave it empty.'
+    }
+    if (!adminEmailSchema.safeParse(notificationEmail).success) {
+      nextErrors.notificationEmail = 'Enter a valid email address or leave it empty.'
     }
     if (pickupInfo.length > 1000) {
       nextErrors.pickupPointInfo = 'Pickup instructions must be 1000 characters or fewer.'
@@ -197,6 +205,7 @@ export function SettingsFormProvider({
           logo_url: logoUrl || null,
           contact_phone: contactPhone || null,
           contact_email: contactEmail || null,
+          notification_email: notificationEmail || null,
           is_open: form.isOpen,
           closed_message: closedMessage,
           home_delivery_enabled: form.homeDeliveryEnabled,
@@ -226,6 +235,14 @@ export function SettingsFormProvider({
       setFormError(message)
       showToast(message, 'error')
       return
+    }
+
+    if (replacedLogo) {
+      void deleteUnreferencedImages(storeId, [replacedLogo])
+        .then(() => setReplacedLogo(null))
+        .catch((cleanupError: unknown) => {
+          console.warn('Could not remove the replaced logo image.', cleanupError)
+        })
     }
 
     showToast('Store settings saved.')

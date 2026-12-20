@@ -35,9 +35,9 @@ These values are compiled into the browser bundle. They are public by design. Ne
 | `SITE_URL` | `https://your-domain.example` (no trailing slash) |
 | `IP_HASH_SALT` | A long random string |
 | `RESEND_API_KEY` | Optional Resend key |
-| `SELLER_EMAIL` | Optional seller notification address |
 | `EMAIL_FROM` | Optional verified sender, e.g. `Flex Store <orders@example.com>` |
-| `CUSTOMER_EMAILS_ENABLED` | Optional; `true` only after Resend domain verification |
+
+Order emails are per store: Starter and Pro only, sent to the store's notification email (or owner / contact email as fallbacks). Customer confirmations are Pro-only and controlled by the plan flag in the database.
 
 `SUPABASE_SERVICE_ROLE_KEY` is available only to Functions. If it is missing, `/api/orders` returns HTTP 503 and no order is created.
 
