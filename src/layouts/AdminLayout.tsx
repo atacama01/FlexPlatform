@@ -121,7 +121,7 @@ function AdminLayoutContent() {
       <div className="admin-aura" aria-hidden="true">
         <div className="admin-grid" />
       </div>
-      <div className="admin-shell-content mx-auto flex min-h-screen w-full max-w-[100rem]">
+      <div className="admin-shell-content flex min-h-screen w-full">
         <aside className="admin-chrome sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-edge bg-paper backdrop-blur-xl lg:flex">
           <div className="flex h-16 items-center gap-2.5 border-b border-edge px-5">
             <StoreLogo name={storeName} logoUrl={settings?.logo_url} size="sm" fallback="platform" />
