@@ -250,7 +250,7 @@ export function ProductPage() {
 
   return (
     <div className="overflow-x-clip bg-ice">
-      <section className="store-hero-gradient relative isolate min-h-[100svh] overflow-hidden text-navy dark:text-paper">
+      <section className="store-hero-gradient relative isolate min-h-[100svh] overflow-hidden text-navy">
         <div className="pointer-events-none absolute inset-0" />
 
         <div className="mx-auto flex min-h-[100svh] max-w-[92rem] flex-col px-4 pb-5 pt-4 sm:px-6 sm:pb-7 sm:pt-6 lg:px-8">

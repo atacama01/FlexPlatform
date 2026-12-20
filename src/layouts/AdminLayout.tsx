@@ -23,6 +23,7 @@ import {
   useStoreSettingsContext,
 } from '../context/StoreSettingsContext'
 import { useAuth } from '../context/AuthContext'
+import { useApplyStoreTheme } from '../hooks/useApplyStoreTheme'
 import { cn } from '../lib/utils'
 
 const navigation = [
@@ -37,7 +38,10 @@ const navigation = [
 ]
 
 function AdminLayoutContent() {
-  const { settings, storeSlug } = useStoreSettingsContext()
+  const { settings, store, storeSlug } = useStoreSettingsContext()
+  // The dashboard uses the same seller palette as the storefront, adapted to
+  // the active light/dark theme, so upgrade/branding surfaces stay readable.
+  useApplyStoreTheme(store)
   const { user, profile, signOut, isSuperAdmin } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()

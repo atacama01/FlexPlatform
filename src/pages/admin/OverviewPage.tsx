@@ -229,10 +229,10 @@ export function OverviewPage() {
                 Your plan
               </p>
             </div>
-            <h2 className="mt-3 font-display text-xl font-semibold text-navy dark:text-paper">
+            <h2 className="mt-3 font-display text-xl font-semibold text-navy">
               {store ? `${store.plan === 'free' ? 'Free' : store.plan === 'starter' ? 'Starter' : 'Pro'} plan` : 'Grow your store'}
             </h2>
-            <p className="mt-1 text-sm leading-6 text-steel dark:text-paper/70">
+            <p className="mt-1 text-sm leading-6 text-steel">
               {store
                 ? `${data?.activeProducts ?? 0}/${store.max_products} products and ${data?.totalOrders ?? 0} orders so far. Need more room, a custom identity, or no Flex badge?`
                 : 'Choose the plan and branding that fit your store.'}
@@ -241,13 +241,13 @@ export function OverviewPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               to="/admin/plan"
-              className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-brand-contrast transition-colors hover:bg-brand-strong"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-surface px-4 py-2 text-xs font-semibold text-brand-contrast transition-colors hover:bg-brand-surface-hover"
             >
               <SparklesIcon className="h-4 w-4" /> View plans
             </Link>
             <Link
               to="/admin/settings"
-              className="inline-flex items-center gap-2 rounded-lg border border-edge bg-paper/80 px-4 py-2 text-xs font-semibold text-navy transition-colors hover:bg-paper dark:border-paper/20 dark:bg-paper/10 dark:text-paper"
+              className="inline-flex items-center gap-2 rounded-lg border border-edge bg-raised/80 px-4 py-2 text-xs font-semibold text-navy transition-colors hover:bg-raised"
             >
               Customize store
             </Link>

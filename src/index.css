@@ -284,14 +284,16 @@
     filter: drop-shadow(0 10px 18px rgba(var(--fs-shadow-rgb), 0.22));
   }
 
-  /* Dashboard upgrade banner: readable in both light and dark mode. */
+  /* Dashboard upgrade banner: clearly tinted and readable in both themes.
+     Text colors use --fs-text/--fs-text-muted via text-navy/text-steel so the
+     label never matches the (dark) surface behind it. */
   .upgrade-banner {
-    border-color: color-mix(in srgb, var(--fs-brand) 32%, var(--fs-border));
+    border-color: color-mix(in srgb, var(--fs-brand) 45%, var(--fs-border));
     background: linear-gradient(
       120deg,
-      color-mix(in srgb, var(--fs-brand) 14%, var(--fs-surface)),
-      var(--fs-surface) 55%,
-      color-mix(in srgb, var(--fs-accent) 10%, var(--fs-surface))
+      color-mix(in srgb, var(--fs-brand) 22%, var(--fs-surface)),
+      color-mix(in srgb, var(--fs-accent) 14%, var(--fs-raised)) 55%,
+      color-mix(in srgb, var(--fs-brand) 18%, var(--fs-surface))
     );
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type CSSProperties } from 'react'
+import { type CSSProperties } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { FlexyMascot } from '../components/store/FlexyMascot'
 import { StoreFooter } from '../components/store/StoreFooter'
@@ -12,38 +12,16 @@ import {
 } from '../context/StoreSettingsContext'
 import { CartProvider } from '../context/CartContext'
 import { StoreLanguageProvider, useStoreLanguage } from '../context/StoreLanguageContext'
-import { useTheme } from '../context/ThemeContext'
+import { useApplyStoreTheme } from '../hooks/useApplyStoreTheme'
 import { normalizeMascotPack } from '../lib/mascot'
-import { buildStoreThemeVars, resolveStoreTheme } from '../lib/storeTheme'
 import { cn } from '../lib/utils'
 
 function StoreLayoutContent() {
   const { settings, store, error, refresh } = useStoreSettingsContext()
   const { t, isArabic } = useStoreLanguage()
-  const { theme } = useTheme()
   const location = useLocation()
   const isProductPage = /\/product\//.test(location.pathname)
-  const themeVars = useMemo(
-    () => buildStoreThemeVars(resolveStoreTheme(store))[theme],
-    [store, theme],
-  )
-
-  // Apply the seller's palette to the document as well, so the page background,
-  // overscroll area and any portal-based overlays match the storefront.
-  useEffect(() => {
-    const root = document.documentElement
-    const previous = new Map<string, string>()
-    for (const [key, value] of Object.entries(themeVars)) {
-      previous.set(key, root.style.getPropertyValue(key))
-      root.style.setProperty(key, value)
-    }
-    return () => {
-      for (const [key, value] of previous) {
-        if (value) root.style.setProperty(key, value)
-        else root.style.removeProperty(key)
-      }
-    }
-  }, [themeVars])
+  const themeVars = useApplyStoreTheme(store)
 
   return (
     <div
