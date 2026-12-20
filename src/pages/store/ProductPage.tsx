@@ -250,7 +250,7 @@ export function ProductPage() {
 
   return (
     <div className="overflow-x-clip bg-ice">
-      <section className="relative isolate min-h-[100svh] overflow-hidden bg-[radial-gradient(ellipse_85%_60%_at_50%_35%,rgba(77,171,247,0.20),transparent_62%),linear-gradient(180deg,#f5faff_0%,#eaf4ff_48%,#f7fbff_100%)] text-navy dark:bg-[radial-gradient(ellipse_85%_60%_at_50%_35%,rgba(77,171,247,0.16),transparent_62%),linear-gradient(180deg,#0f1b2d_0%,#13243a_48%,#0f1b2d_100%)] dark:text-paper">
+      <section className="store-hero-gradient relative isolate min-h-[100svh] overflow-hidden text-navy dark:text-paper">
         <div className="pointer-events-none absolute inset-0" />
 
         <div className="mx-auto flex min-h-[100svh] max-w-[92rem] flex-col px-4 pb-5 pt-4 sm:px-6 sm:pb-7 sm:pt-6 lg:px-8">
@@ -342,7 +342,7 @@ export function ProductPage() {
                     type="button"
                     onClick={handleOrderNow}
                     disabled={!canBuy}
-                    className="inline-flex min-h-12 items-center gap-3 rounded-full bg-brand px-8 py-3 text-sm font-bold tracking-wide text-white shadow-[0_12px_30px_-10px_rgba(30,58,95,0.55)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-[0_18px_36px_-10px_rgba(30,58,95,0.65)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
+                    className="store-cta inline-flex min-h-12 items-center gap-3 rounded-full bg-brand px-8 py-3 text-sm font-bold tracking-wide text-brand-contrast transition duration-300 hover:-translate-y-0.5 hover:bg-brand-dark active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
                   >
                     {t('orderNow')}
                     <span aria-hidden="true" className="text-base leading-none">→</span>
@@ -401,7 +401,7 @@ export function ProductPage() {
                 <Reveal key={`${index}-${part.slice(0, 24)}`} delay={Math.min(index * 70, 280)} y={34}>
                   <div className={cn('flex', left ? 'justify-start' : 'justify-end')}>
                     <div className={cn(
-                      'relative max-w-xl rounded-[1.5rem] border border-edge/80 bg-paper/80 px-5 py-5 shadow-[0_10px_35px_-20px_rgba(30,58,95,0.35)] backdrop-blur sm:px-6 sm:py-6',
+                      'store-shadow-sm relative max-w-xl rounded-[1.5rem] border border-edge/80 bg-paper/80 px-5 py-5 backdrop-blur sm:px-6 sm:py-6',
                       left ? 'me-0 sm:me-14' : 'ms-0 sm:ms-14',
                     )}>
                       <span className={cn('absolute top-7 h-px w-8 bg-brand/40 sm:w-14', left ? '-start-3 sm:-start-10' : '-end-3 sm:-end-10')} />
@@ -458,7 +458,7 @@ export function ProductPage() {
                           className={cn(
                             'absolute inset-0 overflow-hidden rounded-[1.75rem] border bg-paper',
                             isTop && dragStartX !== null ? 'transition-none' : 'transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                            isTop ? 'border-brand/25 shadow-[0_28px_70px_-24px_rgba(30,58,95,0.55)] ring-1 ring-brand/10' : 'border-edge/80 shadow-[0_16px_40px_-24px_rgba(30,58,95,0.35)]',
+                            isTop ? 'store-shadow-lg border-brand/25 ring-1 ring-brand/10' : 'store-shadow-md border-edge/80',
                           )}
                           style={{
                             zIndex: 50 - offset,
@@ -497,7 +497,7 @@ export function ProductPage() {
                     </button>
                     <div className="flex items-center gap-2">
                       {galleryImages.map((_, index) => (
-                        <button key={index} type="button" aria-label={`Show image ${index + 1}`} aria-pressed={index === safeActiveImage} onClick={() => goToImage(index)} className={cn('h-2.5 rounded-full transition-all duration-300', index === safeActiveImage ? 'w-7 bg-brand shadow-[0_0_0_3px_rgba(30,58,95,0.08)]' : 'w-2.5 bg-edge hover:bg-brand/40')} />
+                        <button key={index} type="button" aria-label={`Show image ${index + 1}`} aria-pressed={index === safeActiveImage} onClick={() => goToImage(index)} className={cn('h-2.5 rounded-full transition-all duration-300', index === safeActiveImage ? 'store-shadow-ring w-7 bg-brand' : 'w-2.5 bg-edge hover:bg-brand/40')} />
                       ))}
                     </div>
                     <button type="button" onClick={() => goToImage(safeActiveImage + 1)} aria-label={t('nextImage')} className="group flex h-11 w-11 items-center justify-center rounded-full border border-edge/80 bg-paper/95 text-navy shadow-sm transition hover:border-brand/30 hover:bg-white hover:text-brand">
@@ -527,7 +527,7 @@ export function ProductPage() {
           </Reveal>
 
           <Reveal className="min-w-0" delay={80} y={24}>
-            <div className="rounded-[2rem] border border-edge/80 bg-paper/75 p-5 shadow-[0_18px_50px_-30px_rgba(30,58,95,0.35)] backdrop-blur sm:p-7 lg:p-8">
+            <div className="store-shadow-xl rounded-[2rem] border border-edge/80 bg-paper/75 p-5 backdrop-blur sm:p-7 lg:p-8">
               <p className="text-[0.68rem] font-bold uppercase tracking-[0.24em] text-brand">{category?.name || t('product')}</p>
               <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-navy sm:text-4xl">{product.name}</h2>
               <div className="mt-4 flex flex-wrap items-end gap-x-3 gap-y-1">

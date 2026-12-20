@@ -16,6 +16,7 @@ import typingPose from '../../assets/flexy-mascot/flexy/svg/typing.svg'
 import wavePose from '../../assets/flexy-mascot/flexy/svg/wave.svg'
 import wishlistPose from '../../assets/flexy-mascot/flexy/svg/wishlist.svg'
 import { useStoreLanguage } from '../../context/StoreLanguageContext'
+import { DEFAULT_MASCOT_PACK, normalizeMascotPack, type MascotPack } from '../../lib/mascot'
 
 const POSES = {
   idle: idlePose,
@@ -37,6 +38,32 @@ const POSES = {
 
 export type FlexyPose = keyof typeof POSES
 
+type PoseAssets = Record<FlexyPose, string>
+
+const poseModules = import.meta.glob('../../assets/*/svg/*.svg', { import: 'default' }) as Record<
+  string,
+  () => Promise<string>
+>
+
+const packPoseCache = new Map<MascotPack, PoseAssets>()
+
+async function loadPackAssets(pack: MascotPack): Promise<PoseAssets> {
+  const cached = packPoseCache.get(pack)
+  if (cached) return cached
+  const assets = { ...POSES } as PoseAssets
+  const entries = Object.entries(poseModules).filter(([path]) =>
+    path.includes(`/assets/${pack}/svg/`),
+  )
+  await Promise.all(
+    entries.map(async ([path, load]) => {
+      const pose = path.split('/').pop()?.replace(/\.svg$/, '') ?? ''
+      if (pose in POSES) assets[pose as FlexyPose] = await load()
+    }),
+  )
+  packPoseCache.set(pack, assets)
+  return assets
+}
+
 interface FlexyMascotProps {
   /** Incrementing value to trigger a one-off reaction from the parent. */
   reaction?: { pose: FlexyPose; at: number } | null
@@ -44,6 +71,8 @@ interface FlexyMascotProps {
   className?: string
   /** Visual size. "small" fits busy/product pages, "large" for browsing/main screens. */
   size?: 'small' | 'large'
+  /** Seller-selected mascot art pack. */
+  pack?: MascotPack
 }
 
 type Spot = { x: number; y: number }
@@ -110,9 +139,10 @@ function spotForWilaya(target: HTMLElement, size: number, rtl: boolean): Spot {
   return { x, y }
 }
 
-export function FlexyMascot({ reaction, className = '', size = 'small' }: FlexyMascotProps) {
+export function FlexyMascot({ reaction, className = '', size = 'small', pack = DEFAULT_MASCOT_PACK }: FlexyMascotProps) {
   const { isArabic } = useStoreLanguage()
   const [pose, setPose] = useState<FlexyPose>('idle')
+  const [assets, setAssets] = useState<PoseAssets>(POSES)
   const [spot, setSpot] = useState<Spot>(() => ({ x: 16, y: 16 }))
   const [moving, setMoving] = useState(false)
   const [popped, setPopped] = useState(false)
@@ -125,6 +155,21 @@ export function FlexyMascot({ reaction, className = '', size = 'small' }: FlexyM
   const isArabicRef = useRef(isArabic)
   isArabicRef.current = isArabic
   const flip = isArabic // default art faces right (LTR). Flip for Arabic so it points left.
+
+  useEffect(() => {
+    const selected = normalizeMascotPack(pack)
+    if (selected === DEFAULT_MASCOT_PACK) {
+      setAssets(POSES)
+      return
+    }
+    let active = true
+    void loadPackAssets(selected).then((loaded) => {
+      if (active) setAssets(loaded)
+    })
+    return () => {
+      active = false
+    }
+  }, [pack])
 
   const computeSize = useCallback(() => {
     if (typeof window === 'undefined') return 140
@@ -317,12 +362,12 @@ export function FlexyMascot({ reaction, className = '', size = 'small' }: FlexyM
       >
         <div className={`flexy-mascot-bob ${popped ? 'flexy-mascot-pop' : ''}`} style={{ transform: flip ? 'scaleX(-1)' : undefined }}>
           <img
-            src={POSES[pose]}
+            src={assets[pose] ?? POSES[pose]}
             alt=""
             width={220}
             height={220}
             draggable={false}
-            className={`${imageClass} bg-transparent drop-shadow-[0_10px_18px_rgba(30,58,95,0.22)] [background:transparent]`}
+            className={`store-mascot-shadow ${imageClass} bg-transparent [background:transparent]`}
           />
         </div>
       </button>

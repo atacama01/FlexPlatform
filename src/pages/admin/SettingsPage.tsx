@@ -11,6 +11,7 @@ import {
   CreditCardIcon,
   ImageIcon,
   LockIcon,
+  SparklesIcon,
   StoreIcon,
   TruckIcon,
   UploadIcon,
@@ -26,6 +27,7 @@ import { uploadStoreImage } from '../../lib/storage'
 import { cn } from '../../lib/utils'
 import { adminEmailSchema } from '../../lib/validation'
 import { DEFAULT_STORE_THEME, isHexColor, normalizeHexColor } from '../../lib/storeTheme'
+import { MASCOT_PACKS, normalizeMascotPack } from '../../lib/mascot'
 
 interface SettingsFormState {
   storeName: string
@@ -42,6 +44,8 @@ interface SettingsFormState {
   themePrimaryColor: string
   themeSecondaryColor: string
   themeAccentColor: string
+  mascotEnabled: boolean
+  mascotPack: string
 }
 
 const emptyForm: SettingsFormState = {
@@ -59,6 +63,8 @@ const emptyForm: SettingsFormState = {
   themePrimaryColor: DEFAULT_STORE_THEME.primary,
   themeSecondaryColor: DEFAULT_STORE_THEME.secondary,
   themeAccentColor: DEFAULT_STORE_THEME.accent,
+  mascotEnabled: true,
+  mascotPack: 'flexy',
 }
 
 function isHttpUrl(value: string): boolean {
@@ -68,6 +74,15 @@ function isHttpUrl(value: string): boolean {
   } catch {
     return false
   }
+}
+
+const mascotPreviews = import.meta.glob('../../assets/*/svg/idle.svg', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>
+
+function mascotPreview(pack: string): string | undefined {
+  return mascotPreviews[`../../assets/${pack}/svg/idle.svg`]
 }
 
 function SettingToggle({
@@ -153,6 +168,8 @@ export function SettingsPage() {
       themePrimaryColor: normalizeHexColor(store?.theme_primary_color, DEFAULT_STORE_THEME.primary),
       themeSecondaryColor: normalizeHexColor(store?.theme_secondary_color, DEFAULT_STORE_THEME.secondary),
       themeAccentColor: normalizeHexColor(store?.theme_accent_color, DEFAULT_STORE_THEME.accent),
+      mascotEnabled: store?.mascot_enabled !== false,
+      mascotPack: normalizeMascotPack(store?.mascot_pack),
     })
     setFieldErrors({})
     setFormError(null)
@@ -258,6 +275,8 @@ export function SettingsPage() {
           theme_secondary_color: themeSecondaryColor,
           theme_accent_color: themeAccentColor,
           accent_color: themePrimaryColor,
+          mascot_enabled: form.mascotEnabled,
+          mascot_pack: normalizeMascotPack(form.mascotPack),
         })
         .eq('id', storeId ?? ''),
     ])
@@ -379,7 +398,7 @@ export function SettingsPage() {
                   Store colors
                 </p>
                 <p className="mb-3 text-xs leading-5 text-steel">
-                  Pick 3 colors for your storefront. Primary drives buttons and main brand elements, secondary supports surfaces, and the extra color is used sparingly for highlights (about 10%). Dark mode adapts automatically.
+                  Pick a color or paste a hex code such as #FFC0CB. Primary drives buttons and main brand elements, secondary supports surfaces, and the extra color is used sparingly for highlights (about 10%). Dark mode adapts automatically from the same colors.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {([
@@ -387,21 +406,35 @@ export function SettingsPage() {
                     { key: 'themeSecondaryColor', label: 'Secondary color', hint: 'Surfaces & support' },
                     { key: 'themeAccentColor', label: 'Extra accent', hint: 'Highlights (~10%)' },
                   ] as const).map((item) => (
-                    <label key={item.key} className="rounded-lg border border-edge bg-frost/20 p-3">
-                      <span className="block text-xs font-semibold text-navy">{item.label}</span>
+                    <div key={item.key} className="rounded-lg border border-edge bg-frost/20 p-3">
+                      <label htmlFor={`color-${item.key}`} className="block text-xs font-semibold text-navy">{item.label}</label>
                       <span className="mt-0.5 block text-[0.68rem] text-steel">{item.hint}</span>
-                      <div className="mt-3 flex items-center gap-3">
+                      <div className="mt-3 flex items-center gap-2">
                         <input
+                          id={`color-${item.key}`}
                           type="color"
-                          value={form[item.key]}
+                          value={isHexColor(form[item.key]) ? normalizeHexColor(form[item.key], DEFAULT_STORE_THEME.primary) : DEFAULT_STORE_THEME[item.key === 'themePrimaryColor' ? 'primary' : item.key === 'themeSecondaryColor' ? 'secondary' : 'accent']}
                           onChange={(event) => setField(item.key, event.target.value)}
-                          className="h-11 w-14 cursor-pointer rounded-lg border border-edge bg-paper p-1"
+                          className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-edge bg-paper p-1"
                           aria-label={item.label}
                         />
-                        <span className="font-mono text-xs uppercase text-steel">{form[item.key]}</span>
+                        <input
+                          type="text"
+                          value={form[item.key]}
+                          onChange={(event) => setField(item.key, event.target.value)}
+                          onBlur={() => {
+                            const value = form[item.key].trim()
+                            if (isHexColor(value)) setField(item.key, normalizeHexColor(value, ''))
+                          }}
+                          placeholder="#FFC0CB"
+                          maxLength={7}
+                          spellCheck={false}
+                          className="admin-field min-w-0 flex-1 font-mono text-xs uppercase"
+                          aria-label={`${item.label} hex code`}
+                        />
                       </div>
                       {fieldErrors[item.key] && <p className="mt-2 text-xs text-danger">{fieldErrors[item.key]}</p>}
-                    </label>
+                    </div>
                   ))}
                 </div>
                 <div className="mt-3 flex items-center gap-2 rounded-lg border border-edge bg-ice/50 px-3 py-2">
@@ -478,6 +511,69 @@ export function SettingsPage() {
                   placeholder="https://…"
                 />
               </div>
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-edge bg-paper p-5 shadow-sm">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <SparklesIcon className="h-4 w-4 text-steel" />
+                <div>
+                  <h2 className="font-display text-lg font-semibold text-navy">
+                    Store mascot
+                  </h2>
+                  <p className="mt-0.5 text-xs text-steel">
+                    A small companion that reacts while customers browse.
+                  </p>
+                </div>
+              </div>
+              <Badge tone={form.mascotEnabled ? 'success' : 'warning'}>
+                {form.mascotEnabled ? 'Visible' : 'Hidden'}
+              </Badge>
+            </div>
+
+            <div className="mt-4 space-y-4">
+              <SettingToggle
+                checked={form.mascotEnabled}
+                onChange={(checked) => setField('mascotEnabled', checked)}
+                label="Show mascot"
+                description="Turn off to remove the mascot from the entire storefront."
+              />
+              {form.mascotEnabled && (
+                <div>
+                  <p className="mb-2 block text-[0.8rem] font-semibold text-navy">
+                    Mascot style
+                  </p>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                    {MASCOT_PACKS.map((pack) => {
+                      const selected = form.mascotPack === pack.id
+                      const preview = mascotPreview(pack.id)
+                      return (
+                        <button
+                          key={pack.id}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => setField('mascotPack', pack.id)}
+                          className={cn(
+                            'flex flex-col items-center gap-1.5 rounded-lg border p-2 text-[0.68rem] font-semibold transition',
+                            selected
+                              ? 'border-brand bg-brand/10 text-brand'
+                              : 'border-edge bg-frost/20 text-steel hover:border-brand/40',
+                          )}
+                        >
+                          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-paper">
+                            {preview && <img src={preview} alt="" className="h-10 w-10 object-contain" />}
+                          </span>
+                          {pack.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <p className="mt-2 text-xs leading-5 text-steel">
+                    The chosen style applies after saving. The mascot keeps its reactions and animations.
+                  </p>
+                </div>
+              )}
             </div>
           </section>
 

@@ -218,7 +218,7 @@ export function OverviewPage() {
         </Alert>
       )}
 
-      <section className="mt-5 overflow-hidden rounded-xl border border-brand/20 bg-[linear-gradient(120deg,rgba(59,130,246,0.12),rgba(255,255,255,0.65)_52%,rgba(16,185,129,0.10))] p-5 shadow-sm dark:bg-[linear-gradient(120deg,rgba(59,130,246,0.18),rgba(15,23,42,0.6)_52%,rgba(16,185,129,0.14))]">
+      <section className="upgrade-banner mt-5 overflow-hidden rounded-xl border p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <div className="flex items-center gap-2">

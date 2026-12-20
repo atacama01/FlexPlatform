@@ -18,12 +18,17 @@ export const FLEX_STORE_THEME: StoreThemeColors = {
   accent: '#e6a85c',
 }
 
-const HEX_COLOR = /^#([0-9a-fA-F]{6})$/
+const HEX_COLOR = /^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/
 
+/** Accepts `#RRGGBB`, `RRGGBB`, `#RGB` and `RGB` (case-insensitive). */
 export function normalizeHexColor(value: string | null | undefined, fallback: string): string {
   const trimmed = (value || '').trim()
   const match = HEX_COLOR.exec(trimmed)
-  return match ? `#${match[1].toLowerCase()}` : fallback
+  if (!match) return fallback
+  const digits = match[1].length === 3
+    ? match[1].split('').map((char) => `${char}${char}`).join('')
+    : match[1]
+  return `#${digits.toLowerCase()}`
 }
 
 export function isHexColor(value: string): boolean {
@@ -56,6 +61,15 @@ function rgbToHex({ r, g, b }: { r: number; g: number; b: number }): string {
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`
 }
 
+function rgbTriplet(hex: string): string {
+  const { r, g, b } = hexToRgb(hex)
+  return `${r}, ${g}, ${b}`
+}
+
+function rgba(hex: string, alpha: number): string {
+  return `rgba(${rgbTriplet(hex)}, ${clamp(alpha, 0, 1)})`
+}
+
 function mix(hexA: string, hexB: string, amount: number): string {
   const a = hexToRgb(hexA)
   const b = hexToRgb(hexB)
@@ -65,6 +79,48 @@ function mix(hexA: string, hexB: string, amount: number): string {
     g: a.g + (b.g - a.g) * t,
     b: a.b + (b.b - a.b) * t,
   })
+}
+
+interface Hsl { h: number; s: number; l: number }
+
+function hexToHsl(hex: string): Hsl {
+  const { r, g, b } = hexToRgb(hex)
+  const rn = r / 255
+  const gn = g / 255
+  const bn = b / 255
+  const max = Math.max(rn, gn, bn)
+  const min = Math.min(rn, gn, bn)
+  const delta = max - min
+  const l = (max + min) / 2
+  if (delta === 0) return { h: 0, s: 0, l: l * 100 }
+
+  const s = delta / (1 - Math.abs(2 * l - 1))
+  let h: number
+  if (max === rn) h = ((gn - bn) / delta) % 6
+  else if (max === gn) h = (bn - rn) / delta + 2
+  else h = (rn - gn) / delta + 4
+  h *= 60
+  if (h < 0) h += 360
+  return { h, s: s * 100, l: l * 100 }
+}
+
+function hslToHex(h: number, s: number, l: number): string {
+  const hue = ((h % 360) + 360) % 360
+  const sat = clamp(s, 0, 100) / 100
+  const light = clamp(l, 0, 100) / 100
+  const c = (1 - Math.abs(2 * light - 1)) * sat
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1))
+  const m = light - c / 2
+  let r = 0
+  let g = 0
+  let b = 0
+  if (hue < 60) [r, g, b] = [c, x, 0]
+  else if (hue < 120) [r, g, b] = [x, c, 0]
+  else if (hue < 180) [r, g, b] = [0, c, x]
+  else if (hue < 240) [r, g, b] = [0, x, c]
+  else if (hue < 300) [r, g, b] = [x, 0, c]
+  else [r, g, b] = [c, 0, x]
+  return rgbToHex({ r: (r + m) * 255, g: (g + m) * 255, b: (b + m) * 255 })
 }
 
 function linearize(channel: number): number {
@@ -108,6 +164,11 @@ export function buildStoreThemeVars(colors: StoreThemeColors): { light: StoreThe
   const secondary = normalizeHexColor(colors.secondary, DEFAULT_STORE_THEME.secondary)
   const accent = normalizeHexColor(colors.accent, DEFAULT_STORE_THEME.accent)
 
+  const p = hexToHsl(primary)
+  const s = hexToHsl(secondary)
+  const a = hexToHsl(accent)
+
+  // Light theme: keep surfaces nearly white, tint them with the seller's colors.
   const lightBg = mix(secondary, '#fbfdfc', 0.82)
   const lightSurface = '#ffffff'
   const lightSoft = mix(secondary, '#f3f8f7', 0.55)
@@ -122,19 +183,27 @@ export function buildStoreThemeVars(colors: StoreThemeColors): { light: StoreThe
   const lightAccent = ensureContrast(accent, lightBg, 2.2)
   const lightAccentStrong = ensureContrast(mix(accent, '#000000', 0.18), lightBg, 3)
 
-  const darkBg = mix(primary, '#08131d', 0.88)
-  const darkSurface = mix(primary, '#101d29', 0.8)
-  const darkSoft = mix(secondary, '#122231', 0.84)
-  const darkText = '#e7eff6'
-  const darkMuted = '#aab8c5'
-  const darkBorder = mix(secondary, '#6f8496', 0.55)
-  const darkBrand = ensureContrast(mix(primary, '#ffffff', 0.35), darkBg, 4.5)
-  const darkBrandStrong = ensureContrast(mix(primary, '#ffffff', 0.5), darkBg, 4.5)
-  const darkBrandSurface = ensureContrast(mix(primary, '#ffffff', 0.2), darkBg, 3)
-  const darkBrandSurfaceHover = ensureContrast(mix(primary, '#ffffff', 0.32), darkBg, 4.5)
+  // Dark theme: derive tinted darks from the chosen hues instead of a fixed navy.
+  // The hue is preserved at low lightness so the storefront still looks like the
+  // seller's brand, while text keeps a high contrast ratio.
+  const darkSat = clamp(p.s, 18, 70)
+  const darkSoftSat = clamp(s.s, 12, 58)
+  const darkAccentSat = clamp(a.s, 45, 88)
+  const darkBg = hslToHex(p.h, darkSat * 0.55, 7)
+  const darkSurface = hslToHex(p.h, darkSat * 0.5, 12)
+  const darkSoft = hslToHex(s.h, darkSoftSat * 0.5, 18)
+  const darkBorder = hslToHex(s.h, darkSoftSat * 0.45, 29)
+  const darkText = hslToHex(p.h, Math.min(darkSat * 0.25, 22), 95)
+  const darkMuted = hslToHex(p.h, Math.min(darkSat * 0.22, 20), 73)
+  const darkBrand = ensureContrast(hslToHex(p.h, clamp(p.s, 45, 88), 73), darkBg, 4.5)
+  const darkBrandStrong = ensureContrast(hslToHex(p.h, clamp(p.s, 45, 88), 84), darkBg, 4.5)
+  const darkBrandSurface = ensureContrast(primary, darkBg, 3)
+  const darkBrandSurfaceHover = ensureContrast(mix(primary, '#ffffff', 0.14), darkBg, 3)
   const darkBrandContrast = pickTextColor(darkBrandSurface)
-  const darkAccent = ensureContrast(mix(accent, '#ffffff', 0.18), darkBg, 3)
-  const darkAccentStrong = ensureContrast(mix(accent, '#ffffff', 0.32), darkBg, 4.5)
+  const darkAccent = ensureContrast(hslToHex(a.h, darkAccentSat, 73), darkBg, 3)
+  const darkAccentStrong = ensureContrast(hslToHex(a.h, darkAccentSat, 84), darkBg, 4.5)
+  const darkGlacier = hslToHex(s.h, darkSoftSat * 0.5, 36)
+  const darkHighlight = hslToHex(a.h, darkAccentSat, 64)
 
   const common = {
     '--fs-danger': '#a63a3a',
@@ -155,6 +224,7 @@ export function buildStoreThemeVars(colors: StoreThemeColors): { light: StoreThe
       ...common,
       '--fs-bg': lightBg,
       '--fs-surface': lightSurface,
+      '--fs-raised': lightSurface,
       '--fs-text': lightText,
       '--fs-brand': lightBrand,
       '--fs-brand-strong': lightBrandStrong,
@@ -168,6 +238,11 @@ export function buildStoreThemeVars(colors: StoreThemeColors): { light: StoreThe
       '--fs-accent': lightAccent,
       '--fs-accent-strong': lightAccentStrong,
       '--fs-highlight': mix(accent, '#f7dcae', 0.55),
+      '--fs-shadow-rgb': rgbTriplet(lightBrandSurface),
+      '--fs-glow': rgba(accent, 0.2),
+      '--fs-bg-start': lightBg,
+      '--fs-bg-mid': mix(secondary, '#ffffff', 0.55),
+      '--fs-bg-end': lightBg,
     },
     dark: {
       ...common,
@@ -184,19 +259,25 @@ export function buildStoreThemeVars(colors: StoreThemeColors): { light: StoreThe
       '--fs-info-soft': '#172733',
       '--fs-bg': darkBg,
       '--fs-surface': darkSurface,
+      '--fs-raised': darkSurface,
       '--fs-text': darkText,
       '--fs-brand': darkBrand,
       '--fs-brand-strong': darkBrandStrong,
       '--fs-brand-surface': darkBrandSurface,
       '--fs-brand-surface-hover': darkBrandSurfaceHover,
       '--fs-brand-contrast': darkBrandContrast,
-      '--fs-glacier': mix(secondary, '#4d6678', 0.7),
+      '--fs-glacier': darkGlacier,
       '--fs-soft': darkSoft,
       '--fs-border': darkBorder,
       '--fs-text-muted': darkMuted,
       '--fs-accent': darkAccent,
       '--fs-accent-strong': darkAccentStrong,
-      '--fs-highlight': mix(accent, '#8f6930', 0.65),
+      '--fs-highlight': darkHighlight,
+      '--fs-shadow-rgb': rgbTriplet(darkBrandSurface),
+      '--fs-glow': rgba(darkHighlight, 0.22),
+      '--fs-bg-start': hslToHex(p.h, darkSat * 0.5, 6),
+      '--fs-bg-mid': hslToHex(p.h, darkSat * 0.6, 11),
+      '--fs-bg-end': hslToHex(p.h, darkSat * 0.5, 6),
     },
   }
 }
@@ -220,5 +301,5 @@ export function storeThemeCssText(colors: StoreThemeColors): string {
     .filter(([key]) => key.startsWith('--fs-dark-'))
     .map(([key, value]) => `${key.replace('--fs-dark-', '--fs-')}:${value}`)
     .join(';')
-  return `#storefront-root{${light}}#storefront-root[data-theme='dark']{${dark}}`
+  return `#storefront-root{${light}}html[data-theme='dark'] #storefront-root{${dark}}`
 }

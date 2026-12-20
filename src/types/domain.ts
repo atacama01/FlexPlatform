@@ -67,6 +67,8 @@ export interface Store {
   theme_primary_color: string
   theme_secondary_color: string
   theme_accent_color: string
+  mascot_enabled: boolean
+  mascot_pack: string
 }
 
 export interface StoreSettings {
