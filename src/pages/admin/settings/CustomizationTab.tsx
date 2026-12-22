@@ -12,7 +12,9 @@ import { MASCOT_PACKS } from '../../../lib/mascot'
 import { useFontStylesheet } from '../../../hooks/useApplyStoreFont'
 import {
   normalizeStoreFont,
+  normalizeStoreFontScope,
   STORE_FONT_FAMILIES,
+  storeFontCssVars,
   storeFontLinkHref,
 } from '../../../lib/storeFonts'
 import {
@@ -23,6 +25,7 @@ import {
 import { cn } from '../../../lib/utils'
 import { SettingToggle, useSettingsForm } from './form'
 import { useStoreLanguage } from '../../../context/StoreLanguageContext'
+import type { CSSProperties } from 'react'
 
 const mascotPreviews = import.meta.glob('../../../assets/*/svg/idle.svg', {
   eager: true,
@@ -34,7 +37,7 @@ function mascotPreview(pack: string): string | undefined {
 }
 
 export function CustomizationTab() {
-  const { t, isArabic } = useStoreLanguage()
+  const { t, isArabic, language } = useStoreLanguage()
   const {
     form,
     setField,
@@ -45,7 +48,9 @@ export function CustomizationTab() {
   } = useSettingsForm()
 
   const selectedFont = normalizeStoreFont(form.fontFamily)
+  const selectedScope = normalizeStoreFontScope(form.fontScope)
   useFontStylesheet(storeFontLinkHref(selectedFont))
+  const previewVars = storeFontCssVars(selectedFont, language, selectedScope) as CSSProperties
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-2">
@@ -273,6 +278,60 @@ export function CustomizationTab() {
               {t('adminStoreFontHint')}
             </p>
           </div>
+        </div>
+
+        <div className="mt-4">
+          <p className="mb-2 block text-[0.8rem] font-semibold text-navy">
+            {t('adminFontScope')}
+          </p>
+          <div className="grid max-w-md grid-cols-2 gap-2">
+            {(['all', 'titles'] as const).map((scope) => {
+              const isSelected = selectedScope === scope
+              return (
+                <button
+                  key={scope}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setField('fontScope', scope)}
+                  className={cn(
+                    'admin-mascot-card rounded-lg border px-3 py-2 text-[0.78rem] font-semibold transition',
+                    isSelected
+                      ? 'admin-mascot-selected border-brand bg-brand/10 text-brand'
+                      : 'border-edge bg-frost/20 text-steel hover:border-brand/40',
+                  )}
+                >
+                  {t(scope === 'all' ? 'adminFontScopeAll' : 'adminFontScopeTitles')}
+                </button>
+              )
+            })}
+          </div>
+          <p className="mt-2 text-xs leading-5 text-steel">
+            {t('adminFontScopeHint')}
+          </p>
+        </div>
+
+        <div
+          dir={isArabic ? 'rtl' : 'ltr'}
+          style={previewVars}
+          className="mt-4 rounded-lg border border-edge bg-ice/60 p-3 text-start"
+        >
+          <p className="text-[0.65rem] font-semibold uppercase tracking-wide text-steel">
+            {t('adminFontPreview')}
+          </p>
+          <p
+            className="mt-1.5 text-lg font-bold text-navy"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {isArabic ? 'عنوان المتجر الجميل' : 'Your Beautiful Storefront'}
+          </p>
+          <p
+            className="mt-1 text-xs leading-5 text-steel"
+            style={{ fontFamily: 'var(--font-sans)' }}
+          >
+            {isArabic
+              ? 'نص وصفي للمنتجات والتفاصيل اليومية'
+              : 'Product descriptions and everyday store copy'}
+          </p>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">

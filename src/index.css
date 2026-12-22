@@ -611,3 +611,12 @@
     animation: none !important;
   }
 }
+
+/* Unlayered so storefront typography wins over Tailwind's generated font utilities. */
+#storefront-root .font-display {
+  font-family: var(--font-display);
+}
+html[lang='ar'] #storefront-root .font-display {
+  font-family: var(--font-display);
+  letter-spacing: normal !important;
+}

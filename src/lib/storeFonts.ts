@@ -1,6 +1,17 @@
 import type { StoreLanguage } from '../context/StoreLanguageContext'
 
-export type StoreFontFamily = 'default' | 'elegant' | 'modern' | 'minimal' | 'bold' | 'soft'
+export type StoreFontFamily =
+  | 'default'
+  | 'elegant'
+  | 'modern'
+  | 'minimal'
+  | 'bold'
+  | 'soft'
+  | 'classic'
+  | 'artistic'
+  | 'creative'
+
+export type StoreFontScope = 'all' | 'titles'
 
 export interface StoreFontPreset {
   id: StoreFontFamily
@@ -11,6 +22,9 @@ export interface StoreFontPreset {
     | 'adminFontMinimal'
     | 'adminFontBold'
     | 'adminFontSoft'
+    | 'adminFontClassic'
+    | 'adminFontArtistic'
+    | 'adminFontCreative'
   /** CSS font stack for Latin text (body and display). */
   enBody: string
   enDisplay: string
@@ -95,14 +109,48 @@ export const STORE_FONT_FAMILIES: readonly StoreFontPreset[] = [
     ['Lato:wght@400;700;900'],
     { en: EXISTING_EN_BODY, ar: EXISTING_ARABIC },
   ),
+  pairedPreset(
+    'classic',
+    'adminFontClassic',
+    'Cormorant Garamond',
+    'Aref Ruqaa',
+    ['Cormorant Garamond:wght@400;500;600;700', 'Aref Ruqaa:wght@400;700'],
+    { en: EXISTING_EN_DISPLAY, ar: EXISTING_ARABIC },
+  ),
+  pairedPreset(
+    'artistic',
+    'adminFontArtistic',
+    'Bodoni Moda',
+    'Amiri',
+    ['Bodoni Moda:wght@400;500;600;700;800', 'Amiri:wght@400;700'],
+    { en: EXISTING_EN_DISPLAY, ar: EXISTING_ARABIC },
+  ),
+  pairedPreset(
+    'creative',
+    'adminFontCreative',
+    'Playwrite US Modern',
+    'Reem Kufi Ink',
+    ['Playwrite US Modern:wght@400', 'Reem Kufi Ink'],
+    { en: EXISTING_EN_BODY, ar: EXISTING_ARABIC },
+  ),
 ]
 
 export const DEFAULT_STORE_FONT: StoreFontFamily = 'default'
+export const DEFAULT_STORE_FONT_SCOPE: StoreFontScope = 'all'
 
 const VALID_FONT_IDS = new Set<string>(STORE_FONT_FAMILIES.map((preset) => preset.id))
+const VALID_SCOPES = new Set<string>(['all', 'titles'])
 
 export function normalizeStoreFont(value: string | null | undefined): StoreFontFamily {
   return value && VALID_FONT_IDS.has(value) ? (value as StoreFontFamily) : DEFAULT_STORE_FONT
+}
+
+export function normalizeStoreFontScope(
+  value: string | null | undefined,
+): StoreFontScope {
+  return value && VALID_SCOPES.has(value)
+    ? (value as StoreFontScope)
+    : DEFAULT_STORE_FONT_SCOPE
 }
 
 export function getStoreFontPreset(value: string | null | undefined): StoreFontPreset {
@@ -110,18 +158,20 @@ export function getStoreFontPreset(value: string | null | undefined): StoreFontP
     STORE_FONT_FAMILIES[0]
 }
 
-/** CSS variables applied to #storefront-root for the active store language. */
+/** CSS variables applied to #storefront-root for the active store language and scope. */
 export function storeFontCssVars(
   value: string | null | undefined,
   language: StoreLanguage,
+  scope: string | null | undefined = DEFAULT_STORE_FONT_SCOPE,
 ): Record<string, string> {
   const preset = getStoreFontPreset(value)
-  const en = language === 'ar' ? preset.arabic : preset.enBody
-  const display = language === 'ar' ? preset.arabic : preset.enDisplay
+  const titleScope = normalizeStoreFontScope(scope) === 'titles'
+  const bodyEn = titleScope ? EXISTING_EN_BODY : preset.enBody
+  const bodyAr = titleScope ? EXISTING_ARABIC : preset.arabic
   return {
-    '--font-sans': en,
-    '--font-display': display,
-    '--font-arabic': preset.arabic,
+    '--font-sans': language === 'ar' ? bodyAr : bodyEn,
+    '--font-display': language === 'ar' ? preset.arabic : preset.enDisplay,
+    '--font-arabic': bodyAr,
   }
 }
 

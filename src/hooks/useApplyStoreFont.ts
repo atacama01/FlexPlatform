@@ -18,15 +18,16 @@ export function useFontStylesheet(href: string | null): void {
   }, [href])
 }
 
-/** Resolve the seller's EN/AR font pairing and load the stylesheet needed to render it. */
+/** Resolve the seller's EN/AR font pairing and scope, and load the stylesheet needed to render it. */
 export function useStoreFont(store: Store | null | undefined, language: StoreLanguage) {
   const fontFamily = store?.font_family
+  const fontScope = store?.font_scope
   const { cssVars, stylesheetHref } = useMemo(
     () => ({
-      cssVars: storeFontCssVars(fontFamily, language),
+      cssVars: storeFontCssVars(fontFamily, language, fontScope),
       stylesheetHref: storeFontLinkHref(fontFamily),
     }),
-    [fontFamily, language],
+    [fontFamily, fontScope, language],
   )
   useFontStylesheet(stylesheetHref)
   return { cssVars, stylesheetHref }

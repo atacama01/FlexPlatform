@@ -87,6 +87,7 @@ export interface Store {
   mascot_enabled: boolean
   mascot_pack: string
   font_family: string
+  font_scope: string
   custom_domain?: string | null
 }
 
