@@ -14,11 +14,7 @@ import {
   createOrder,
   type CreateOrderPayload,
 } from '../../lib/api'
-import {
-  getDeliveryOptions,
-  getPaymentOptions,
-  getShippingFee,
-} from '../../lib/delivery'
+import { getDeliveryOptions, getShippingFee } from '../../lib/delivery'
 import { Money, LtrText } from '../ui/LtrText'
 import { cartLineUnitTotal, getPriceTier, isMissingTierSelection } from '../../lib/priceTiers'
 import { fetchCheckoutFlags } from '../../lib/settings'
@@ -33,7 +29,6 @@ import {
 import type {
   CheckoutFlags,
   DeliveryMethod,
-  PaymentMethod,
   Product,
   ShippingRate,
 } from '../../types/domain'
@@ -131,27 +126,11 @@ export function OrderForm({
     [data, selectedRate, settings],
   )
 
-  const paymentOptions = useMemo(
-    () => (settings && data ? getPaymentOptions(settings, data.flags) : []),
-    [data, settings],
-  )
-
   const shippingFee = settings
     ? getShippingFee(settings, selectedRate, form.deliveryMethod)
     : null
   const total = shippingFee === null || !data ? null : subtotal + shippingFee
   const closed = settings ? !settings.is_open : false
-
-  useEffect(() => {
-    if (!settings || !data) return
-    setForm((current) => {
-      const available = getPaymentOptions(settings, data.flags)
-      if (available.some((option) => option.method === current.paymentMethod)) {
-        return current
-      }
-      return { ...current, paymentMethod: available[0]?.method || '' }
-    })
-  }, [data, settings])
 
   useEffect(() => {
     if (!deliveryOptions.length) {
@@ -262,10 +241,6 @@ export function OrderForm({
       return
     }
 
-    if (!form.paymentMethod || paymentOptions.length === 0) {
-      setSubmitError(t('noPaymentCurrentlyAvailable'))
-      return
-    }
 
     if (subtotal <= 0 || total === null) {
       setSubmitError(t('totalCouldNotCalculate'))
@@ -309,7 +284,7 @@ export function OrderForm({
         tierQuantity: item.tierQuantity ?? null,
       })),
       deliveryMethod: form.deliveryMethod as DeliveryMethod,
-      paymentMethod: form.paymentMethod as PaymentMethod,
+      paymentMethod: 'COD',
       expectedSubtotalDzd: subtotal,
       expectedShippingFeeDzd: shippingFee,
       website: website.trim() || undefined,
@@ -572,50 +547,13 @@ export function OrderForm({
           <h2 className="font-display text-xl font-semibold text-navy">{t('payment')}</h2>
           <p className="text-xs text-steel">{t('noOnlinePayment')}</p>
 
-          <div className="mt-5">
-            {paymentOptions.length === 0 ? (
-              <Alert tone="error" title={t('noPaymentAvailable')}>
-                {t('orderingUnavailable')}
-              </Alert>
-            ) : (
-              <div className="space-y-3">
-                {paymentOptions.map((option) => (
-                  <label
-                    key={option.method}
-                    className={cn(
-                      'flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors',
-                      form.paymentMethod === option.method
-                        ? 'border-brand bg-brand/[0.05]'
-                        : 'border-edge bg-paper hover:border-brand/30',
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name={`${idPrefix}-payment-method`}
-                      value={option.method}
-                      checked={form.paymentMethod === option.method}
-                      onChange={() => setField('paymentMethod', option.method)}
-                      className="mt-1 h-4 w-4 accent-brand"
-                    />
-                    <span>
-                      <span className="block text-sm font-semibold text-navy">
-                        {t(option.method === 'COD' ? 'cashOnDelivery' : 'bankTransfer')}
-                      </span>
-                      <span className="mt-0.5 block text-xs leading-5 text-steel">
-                        {t(option.method === 'COD' ? 'cashOnDeliveryHint' : 'bankTransferHint')}
-                      </span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-            )}
-            {errors.paymentMethod && (
-              <p className="mt-2 text-xs font-medium text-danger">{errors.paymentMethod}</p>
-            )}
+          <div className="mt-5 rounded-xl border border-brand bg-brand/[0.05] p-4">
+            <p className="text-sm font-semibold text-navy">{t('cashOnDelivery')}</p>
+            <p className="mt-1 text-xs leading-5 text-steel">{t('cashOnDeliveryHint')}</p>
           </div>
         </section>
 
-        <div className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden">
+        <div className="sr-only">
           <label htmlFor={`${idPrefix}-checkout-website`}>Website</label>
           <input
             id={`${idPrefix}-checkout-website`}
@@ -706,7 +644,6 @@ export function OrderForm({
               disabled={
                 closed ||
                 Boolean(blockedMessage) ||
-                paymentOptions.length === 0 ||
                 deliveryOptions.length === 0 ||
                 overStockItems.length > 0 ||
                 invalidTierItems.length > 0

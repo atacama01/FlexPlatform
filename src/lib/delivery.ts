@@ -1,9 +1,7 @@
 import type {
-  CheckoutFlags,
   DeliveryMethod,
   ShippingRate,
   StoreSettings,
-  PaymentMethod,
 } from '../types/domain'
 
 export interface DeliveryOption {
@@ -55,34 +53,6 @@ export function getShippingFee(
     return settings.home_delivery_enabled ? rate.home_fee_dzd : null
   }
   return settings.pickup_point_enabled ? rate.pickup_fee_dzd : null
-}
-
-export interface PaymentOption {
-  method: PaymentMethod
-  label: string
-  hint: string
-}
-
-export function getPaymentOptions(
-  settings: Pick<StoreSettings, 'cash_on_delivery_enabled'>,
-  flags: CheckoutFlags | null,
-): PaymentOption[] {
-  const options: PaymentOption[] = []
-  if (settings.cash_on_delivery_enabled) {
-    options.push({
-      method: 'COD',
-      label: 'Cash on delivery',
-      hint: 'Pay the delivery agent when your order arrives.',
-    })
-  }
-  if (flags?.manual_payment_available) {
-    options.push({
-      method: 'MANUAL',
-      label: 'Bank transfer / CCP',
-      hint: 'Use the store payment details after placing the order.',
-    })
-  }
-  return options
 }
 
 export function calculateSubtotal(

@@ -40,6 +40,23 @@ export interface Product {
   updated_at: string
 }
 
+export type CustomDomainState =
+  | 'pending_dns'
+  | 'active'
+  | 'error'
+  | 'cleanup_failed'
+
+export interface CustomDomain {
+  hostname: string
+  status: CustomDomainState
+  txtName: string | null
+  txtValue: string | null
+  lastError: string | null
+  attachedAt: string | null
+  activatedAt: string | null
+  cleanupFailedAt: string | null
+}
+
 export type PlanKey = 'free' | 'starter' | 'pro'
 export type StoreStatus = 'active' | 'suspended'
 
@@ -69,6 +86,7 @@ export interface Store {
   theme_accent_color: string
   mascot_enabled: boolean
   mascot_pack: string
+  custom_domain?: string | null
 }
 
 export interface StoreSettings {

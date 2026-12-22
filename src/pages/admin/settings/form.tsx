@@ -20,6 +20,7 @@ import {
 import { cn } from '../../../lib/utils'
 import { adminEmailSchema } from '../../../lib/validation'
 import type { Store, StoreSettings } from '../../../types/domain'
+import { useStoreLanguage } from '../../../context/StoreLanguageContext'
 
 export interface SettingsFormState {
   storeName: string
@@ -33,7 +34,6 @@ export interface SettingsFormState {
   homeDeliveryEnabled: boolean
   pickupPointEnabled: boolean
   pickupPointInfo: string
-  cashOnDeliveryEnabled: boolean
   themePrimaryColor: string
   themeSecondaryColor: string
   themeAccentColor: string
@@ -57,7 +57,6 @@ export function formFromSettings(
     homeDeliveryEnabled: settings.home_delivery_enabled,
     pickupPointEnabled: settings.pickup_point_enabled,
     pickupPointInfo: settings.pickup_point_info || '',
-    cashOnDeliveryEnabled: settings.cash_on_delivery_enabled,
     themePrimaryColor: normalizeHexColor(store?.theme_primary_color, DEFAULT_STORE_THEME.primary),
     themeSecondaryColor: normalizeHexColor(store?.theme_secondary_color, DEFAULT_STORE_THEME.secondary),
     themeAccentColor: normalizeHexColor(store?.theme_accent_color, DEFAULT_STORE_THEME.accent),
@@ -106,6 +105,7 @@ export function SettingsFormProvider({
   storeId: string
   children: ReactNode
 }) {
+  const { t } = useStoreLanguage()
   const { refresh } = useStoreSettingsContext()
   const { showToast } = useToast()
   const [form, setForm] = useState<SettingsFormState>(() =>
@@ -134,7 +134,7 @@ export function SettingsFormProvider({
       const url = await uploadStoreImage(file, 'branding', { storeId })
       if (form.logoUrl && form.logoUrl !== url) setReplacedLogo(form.logoUrl)
       setField('logoUrl', url)
-      showToast('Logo uploaded. Save changes to publish it.')
+      showToast(t('adminLogoUploaded'))
     } catch (uploadError) {
       showToast(errorMessage(uploadError), 'error')
     } finally {
@@ -159,39 +159,39 @@ export function SettingsFormProvider({
     const themeAccentColor = normalizeHexColor(form.themeAccentColor, '')
 
     if (storeName.length < 1 || storeName.length > 120) {
-      nextErrors.storeName = 'Enter a store name between 1 and 120 characters.'
+      nextErrors.storeName = t('adminStoreNameLength')
     }
     if (storeDescription.length > 2000) {
-      nextErrors.storeDescription = 'Description must be 2000 characters or fewer.'
+      nextErrors.storeDescription = t('adminDescriptionLength')
     }
     if (closedMessage.length > 1000) {
-      nextErrors.closedMessage = 'Closed message must be 1000 characters or fewer.'
+      nextErrors.closedMessage = t('adminClosedMessageLength')
     }
     if (contactPhone.length > 40) {
-      nextErrors.contactPhone = 'Phone number must be 40 characters or fewer.'
+      nextErrors.contactPhone = t('adminPhoneLength')
     }
     if (!adminEmailSchema.safeParse(contactEmail).success) {
-      nextErrors.contactEmail = 'Enter a valid email address or leave it empty.'
+      nextErrors.contactEmail = t('adminValidEmailEmpty')
     }
     if (!adminEmailSchema.safeParse(notificationEmail).success) {
-      nextErrors.notificationEmail = 'Enter a valid email address or leave it empty.'
+      nextErrors.notificationEmail = t('adminValidEmailEmpty')
     }
     if (pickupInfo.length > 1000) {
-      nextErrors.pickupPointInfo = 'Pickup instructions must be 1000 characters or fewer.'
+      nextErrors.pickupPointInfo = t('adminPickupLength')
     }
     if (form.pickupPointEnabled && pickupInfo.length === 0) {
-      nextErrors.pickupPointInfo = 'Add pickup instructions before enabling pickup delivery.'
+      nextErrors.pickupPointInfo = t('adminPickupRequired')
     }
     if (logoUrl && !isHttpUrl(logoUrl)) {
-      nextErrors.logoUrl = 'Enter a valid http(s) logo URL, or upload an image.'
+      nextErrors.logoUrl = t('adminLogoUrlInvalid')
     }
-    if (!isHexColor(form.themePrimaryColor)) nextErrors.themePrimaryColor = 'Choose a valid primary color.'
-    if (!isHexColor(form.themeSecondaryColor)) nextErrors.themeSecondaryColor = 'Choose a valid secondary color.'
-    if (!isHexColor(form.themeAccentColor)) nextErrors.themeAccentColor = 'Choose a valid accent color.'
+    if (!isHexColor(form.themePrimaryColor)) nextErrors.themePrimaryColor = t('adminPrimaryColorInvalid')
+    if (!isHexColor(form.themeSecondaryColor)) nextErrors.themeSecondaryColor = t('adminSecondaryColorInvalid')
+    if (!isHexColor(form.themeAccentColor)) nextErrors.themeAccentColor = t('adminAccentColorInvalid')
 
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors)
-      setFormError('Review the highlighted fields before saving.')
+      setFormError(t('adminSettingsSaveFailed'))
       return
     }
 
@@ -211,7 +211,7 @@ export function SettingsFormProvider({
           home_delivery_enabled: form.homeDeliveryEnabled,
           pickup_point_enabled: form.pickupPointEnabled,
           pickup_point_info: pickupInfo || null,
-          cash_on_delivery_enabled: form.cashOnDeliveryEnabled,
+          cash_on_delivery_enabled: true,
         })
         .eq('store_id', storeId),
       supabase
@@ -245,7 +245,7 @@ export function SettingsFormProvider({
         })
     }
 
-    showToast('Store settings saved.')
+    showToast(t('adminStoreSettingsSaved'))
     refresh()
   }
 

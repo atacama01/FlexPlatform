@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   ClipboardListIcon,
-  CreditCardIcon,
   ExternalLinkIcon,
   ImageIcon,
   LayoutDashboardIcon,
@@ -22,7 +21,9 @@ import {
   AdminReveal,
 } from '../components/admin/AdminMotion'
 import { StoreLogo } from '../components/brand/StoreLogo'
+import { LanguageToggle } from '../components/ui/LanguageToggle'
 import { ThemeToggle } from '../components/ui/ThemeToggle'
+import { useStoreLanguage, type TranslationKey } from '../context/StoreLanguageContext'
 import {
   StoreSettingsProvider,
   useStoreSettingsContext,
@@ -33,19 +34,19 @@ import { cn } from '../lib/utils'
 import '../styles/admin.css'
 
 const navigation = [
-  { to: '/admin', label: 'Overview', icon: LayoutDashboardIcon, end: true },
-  { to: '/admin/orders', label: 'Orders', icon: ClipboardListIcon },
-  { to: '/admin/products', label: 'Products', icon: PackageIcon },
-  { to: '/admin/categories', label: 'Categories', icon: TagIcon },
-  { to: '/admin/customization', label: 'Customization', icon: ImageIcon },
-  { to: '/admin/shipping', label: 'Shipping', icon: TruckIcon },
-  { to: '/admin/payments', label: 'Payments', icon: CreditCardIcon },
-  { to: '/admin/plan', label: 'Plan & upgrade', icon: SparklesIcon },
-  { to: '/admin/settings', label: 'Settings', icon: SettingsIcon },
+  { to: '/admin', label: 'adminOverview' as TranslationKey, icon: LayoutDashboardIcon, end: true },
+  { to: '/admin/orders', label: 'adminOrders' as TranslationKey, icon: ClipboardListIcon },
+  { to: '/admin/products', label: 'adminProducts' as TranslationKey, icon: PackageIcon },
+  { to: '/admin/categories', label: 'adminCategories' as TranslationKey, icon: TagIcon },
+  { to: '/admin/customization', label: 'adminCustomization' as TranslationKey, icon: ImageIcon },
+  { to: '/admin/shipping', label: 'adminShipping' as TranslationKey, icon: TruckIcon },
+  { to: '/admin/plan', label: 'adminPlan' as TranslationKey, icon: SparklesIcon },
+  { to: '/admin/settings', label: 'adminSettings' as TranslationKey, icon: SettingsIcon },
 ]
 
 function AdminLayoutContent() {
   const { settings, store, storeSlug } = useStoreSettingsContext()
+  const { isArabic, t } = useStoreLanguage()
   // The dashboard uses the same seller palette as the storefront, adapted to
   // the active light/dark theme, so upgrade/branding surfaces stay readable.
   useApplyStoreTheme(store)
@@ -54,20 +55,7 @@ function AdminLayoutContent() {
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
   const storeName = settings?.store_name || 'Flex Store'
-  const sellerName = profile?.full_name || user?.email || 'Seller'
-
-  // Admin dashboard is always LTR (sidebar left), even if storefront was in Arabic.
-  useEffect(() => {
-    const root = document.documentElement
-    const prevDir = root.dir
-    const prevLang = root.lang
-    root.dir = 'ltr'
-    root.lang = 'en'
-    return () => {
-      root.dir = prevDir
-      root.lang = prevLang
-    }
-  }, [])
+  const sellerName = profile?.full_name || user?.email || t('adminSeller')
 
   useEffect(() => {
     setMobileOpen(false)
@@ -113,18 +101,18 @@ function AdminLayoutContent() {
         }
       >
         <Icon className="h-[1.1rem] w-[1.1rem]" />
-        {item.label}
+        {t(item.label)}
       </NavLink>
     )
   }
 
   return (
-    <div className="admin-shell min-h-screen bg-frost/30 text-navy" dir="ltr">
+    <div className="admin-shell min-h-screen bg-frost/30 text-navy" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="admin-aura" aria-hidden="true">
         <div className="admin-grid" />
       </div>
       <div className="admin-shell-content flex min-h-screen w-full">
-        <aside className="admin-chrome sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-edge bg-paper backdrop-blur-xl lg:flex">
+        <aside className="admin-chrome sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-edge bg-paper backdrop-blur-xl lg:flex">
           <div className="flex h-16 items-center gap-2.5 border-b border-edge px-5">
             <StoreLogo name={storeName} logoUrl={settings?.logo_url} size="sm" fallback="platform" />
             <div className="min-w-0">
@@ -132,31 +120,32 @@ function AdminLayoutContent() {
                 {storeName}
               </p>
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-steel">
-                Seller dashboard
+                {t('adminDashboard')}
               </p>
             </div>
           </div>
 
-          <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Dashboard">
+          <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label={t('adminDashboard')}>
             {navigation.map((item) => navLink(item))}
-            {isSuperAdmin && navLink({ to: '/admin/platform', label: 'Platform', icon: StoreIcon })}
+            {isSuperAdmin && navLink({ to: '/admin/platform', label: 'adminPlatform' as TranslationKey, icon: StoreIcon })}
           </nav>
 
           <div className="border-t border-edge p-3">
             <div className="mb-2 flex items-center justify-between gap-2 rounded-lg px-1">
               <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-steel">
-                Appearance
+                {t('adminAppearance')}
               </span>
               <div className="flex items-center gap-1.5">
                 <Link
                   to="/admin/plan"
                   className="admin-upgrade-chip inline-flex h-8 items-center gap-1.5 rounded-full border border-brand/20 bg-brand/5 px-2.5 text-[0.68rem] font-semibold text-brand transition-colors hover:bg-brand/10"
-                  aria-label="View plan and upgrades"
-                  title="Plan & upgrade"
+                  aria-label={t('adminPlan')}
+                  title={t('adminPlan')}
                 >
                   <SparklesIcon className="h-3.5 w-3.5" />
-                  Upgrade
+                  {t('adminUpgrade')}
                 </Link>
+                <LanguageToggle className="h-8" />
                 <ThemeToggle className="h-8 w-8" />
               </div>
             </div>
@@ -165,7 +154,7 @@ function AdminLayoutContent() {
               className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-steel hover:bg-frost/60 hover:text-navy"
             >
               <ExternalLinkIcon className="h-4 w-4" />
-              View storefront
+              {t('adminViewStorefront')}
             </Link>
             <div className="admin-identity mt-2 rounded-lg bg-frost/30 p-3">
               <p className="truncate text-xs font-semibold text-navy">
@@ -181,7 +170,7 @@ function AdminLayoutContent() {
                 className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-steel hover:text-danger"
               >
                 <LogOutIcon className="h-3.5 w-3.5" />
-                Sign out
+                {t('adminSignOut')}
               </button>
             </div>
           </div>
@@ -196,7 +185,7 @@ function AdminLayoutContent() {
                   {storeName}
                 </p>
                 <p className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-steel">
-                  Seller dashboard
+                  {t('adminDashboard')}
                 </p>
               </div>
             </div>
@@ -204,17 +193,18 @@ function AdminLayoutContent() {
               <Link
                 to="/admin/plan"
                 className="admin-upgrade-chip inline-flex h-9 w-9 items-center justify-center rounded-full border border-brand/20 bg-brand/5 text-brand transition-colors hover:bg-brand/10"
-                aria-label="Plan & upgrade"
-                title="Plan & upgrade"
+                aria-label={t('adminPlan')}
+                title={t('adminPlan')}
               >
                 <SparklesIcon className="h-4 w-4" />
               </Link>
+              <LanguageToggle className="h-9" />
               <ThemeToggle className="h-9 w-9" />
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 className="rounded-lg border border-edge p-2 text-steel"
-                aria-label="Open dashboard menu"
+                aria-label={t('adminOpenMenu')}
                 aria-expanded={mobileOpen}
               >
                 <MenuIcon className="h-5 w-5" />
@@ -231,14 +221,14 @@ function AdminLayoutContent() {
       </div>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" dir="ltr">
+        <div className="fixed inset-0 z-50 lg:hidden" dir={isArabic ? 'rtl' : 'ltr'}>
           <button
             type="button"
             className="absolute inset-0 bg-black/50"
-            aria-label="Close dashboard menu"
+            aria-label={t('adminCloseMenu')}
             onClick={() => setMobileOpen(false)}
           />
-          <div className="admin-chrome admin-drawer absolute inset-y-0 left-0 flex w-[17.5rem] max-w-[86vw] flex-col bg-paper shadow-2xl backdrop-blur-xl">
+          <div className="admin-chrome admin-drawer absolute inset-y-0 flex w-[17.5rem] max-w-[86vw] flex-col bg-paper shadow-2xl backdrop-blur-xl ltr:left-0 rtl:right-0">
             <div className="flex h-16 items-center justify-between border-b border-edge px-4">
               <div className="flex min-w-0 items-center gap-2.5">
                 <StoreLogo name={storeName} logoUrl={settings?.logo_url} size="sm" fallback="platform" />
@@ -250,14 +240,14 @@ function AdminLayoutContent() {
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg p-2 text-steel hover:bg-frost/60"
-                aria-label="Close menu"
+                aria-label={t('adminCloseMenuShort')}
               >
                 <XIcon className="h-5 w-5" />
               </button>
             </div>
-            <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Dashboard">
+            <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label={t('adminDashboard')}>
               {navigation.map((item) => navLink(item, () => setMobileOpen(false)))}
-              {isSuperAdmin && navLink({ to: '/admin/platform', label: 'Platform', icon: StoreIcon }, () => setMobileOpen(false))}
+              {isSuperAdmin && navLink({ to: '/admin/platform', label: 'adminPlatform' as TranslationKey, icon: StoreIcon }, () => setMobileOpen(false))}
             </nav>
             <div className="admin-identity border-t border-edge p-4">
               <p className="truncate text-xs font-semibold text-navy">
@@ -267,16 +257,19 @@ function AdminLayoutContent() {
               <div className="mt-3 flex flex-col gap-2">
                 <div className="mb-1 flex items-center justify-between gap-2 rounded-lg bg-frost/30 px-2 py-1.5">
                   <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-steel">
-                    Appearance
+                    {t('adminAppearance')}
                   </span>
-                  <ThemeToggle className="h-8 w-8" />
+                  <div className="flex items-center gap-1.5">
+                    <LanguageToggle className="h-8" />
+                    <ThemeToggle className="h-8 w-8" />
+                  </div>
                 </div>
                 <Link
                   to={storeSlug === 'flex-store' ? '/' : `/s/${storeSlug}`}
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-steel hover:text-navy"
                 >
                   <ExternalLinkIcon className="h-3.5 w-3.5" />
-                  View storefront
+                  {t('adminViewStorefront')}
                 </Link>
                 <button
                   type="button"
@@ -284,7 +277,7 @@ function AdminLayoutContent() {
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-steel hover:text-danger"
                 >
                   <LogOutIcon className="h-3.5 w-3.5" />
-                  Sign out
+                  {t('adminSignOut')}
                 </button>
               </div>
             </div>

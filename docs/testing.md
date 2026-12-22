@@ -2,6 +2,8 @@
 
 This document records how Flex Store is tested and the results of the verification runs on **22–26 November 2026**. The 26 November run includes the hosted Supabase project and the live Cloudflare Pages deployment.
 
+> **MVP update:** the payment-page and QR-code rows below describe earlier verification of features that are now removed from the active app. Checkout is pay-on-delivery only; the server rejects `MANUAL` orders; the seller dashboard is EN/AR with RTL in Arabic. Those later changes require a fresh verification pass.
+
 ## Test environment
 
 | Component | Version / address |
@@ -51,7 +53,8 @@ Tests       49 passed (49)
 
 | File | Coverage |
 |---|---|
-| `src/lib/delivery.test.ts` | Delivery options require both a global switch and a fee; shipping fee selection; COD and manual-payment availability; subtotal calculation and invalid line handling. |
+| `src/lib/delivery.test.ts` | Delivery options require both a global switch and a fee; shipping fee selection; subtotal calculation and invalid line handling. |
+| `tests/functions/order-validation.test.ts` | Pay-on-delivery orders pass server validation and `MANUAL` orders are rejected. |
 | `src/lib/format.test.ts` | DZD grouping and fallback; initials; singular/plural helpers. |
 | `src/lib/validation.test.ts` | Algerian phone normalization and validation; checkout form errors; optional email; non-negative integer parsing. |
 | `src/lib/csv.test.ts` | BOM/CRLF/quoted fields, escaped quotes, embedded line breaks, UTF-16 Excel exports, shipped CSV template, comma/semicolon/tab delimiters, `sep=` lines, header suffixes, folded wilaya names, blank-fee clearing, invalid fees/codes, duplicates, and missing headers with detected-header messages. |
@@ -87,8 +90,8 @@ Result: **29/29 checks passed**. Coverage:
 7. The public payment page hides disabled methods and returns nothing for unknown slugs.
 8. COD orders recalculate prices and reserve stock; retrying the same idempotency key returns the same order.
 9. Price mismatches and insufficient stock are rejected without side effects.
-10. Manual payment succeeds only while the page is enabled with a published method; disabling the page rejects it.
-11. Disabling COD and closing the store are enforced by the order function.
+10. The smoke test still exercises the legacy `MANUAL` database path to confirm historical schema behavior; the active Cloudflare endpoint rejects `MANUAL` before calling the RPC.
+11. Closing the store is enforced by the order function. Pay on delivery is always enabled in the MVP settings and default.
 12. An unconfigured wilaya/delivery route is rejected.
 13. Cancelling restores stock exactly once, and a cancelled order cannot be reopened.
 14. Only the seller can regenerate the payment slug.

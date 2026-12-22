@@ -16,17 +16,14 @@ Free projects pause after seven days without activity. They include 500 MB datab
 
 ## 2. Apply migrations
 
-The repository now contains seven migrations in `supabase/migrations`:
+The repository contains the migrations in `supabase/migrations`, applied in numeric order:
 
-| Migration | Contents |
+| Migration range | Contents |
 |---|---|
-| `0001_initial_schema.sql` | Tables, enums, constraints, indexes. |
-| `0002_rls_policies.sql` | RLS policies and `is_seller()`. |
-| `0003_functions_triggers.sql` | `create_order`, stock triggers, payment RPCs, profile trigger. |
-| `0004_seed_wilayas.sql` | Store row, 58 wilayas with `NULL` fees, store defaults. |
-| `0005_storage.sql` | Public `store-assets` bucket and seller-only write policies. |
-| `0006_table_grants.sql` | Explicit table-level GRANTs (new Supabase projects no longer grant these by default). |
-| `0007_product_images.sql` | `products.image_urls` gallery column (up to six URLs), backfilled from `image_url`. |
+| `0001`–`0007` | Core schema, RLS, `create_order`, seed wilayas, storage, explicit grants, product gallery. |
+| `0008`–`0017` | Landing images, old prices, price tiers, multi-store data, theme colours, mascot, 69 wilayas, notification email. |
+| `0018`–`0020` | Custom-domain table, resolver result, and Free-plan downgrade guard. |
+| `0021_cod_only_checkout.sql` | Existing stores get pay on delivery enabled, its default becomes `true`, and historical payment rows remain untouched. |
 
 ### Using the CLI
 
@@ -156,11 +153,9 @@ Summary of the intended access model:
 
 The seller can update orders but cannot insert or delete them. Order creation exists only in the trusted function.
 
-### Public payment page
+### Legacy payment data
 
-`store_settings.payment_slug` is publicly readable because the frontend needs to build the `/pay/:slug` link. The slug is a random 32-character hex value, not a sequential id. Regenerating it invalidates every old link and QR code immediately.
-
-Payment method rows are never readable through the anon API. The public page calls `get_public_payment_page(slug)`, which returns only the store branding and enabled methods. It returns `null` if the page is disabled or the slug is wrong.
+The `payment_methods` table and `get_public_payment_page(slug)` RPC remain in the schema so old orders and historical records stay readable. The MVP application has no `/pay/:slug` route and no seller payment-method UI. The Cloudflare order endpoint validates `paymentMethod: 'COD'` and rejects `MANUAL`; it always writes `COD` to the database.
 
 ## 8. Backups and maintenance
 
@@ -176,7 +171,7 @@ Payment method rows are never readable through the anon API. The public page cal
 | App shows the setup screen | `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are missing; restart Vite after editing `.env.local`. |
 | Sign-in works but dashboard is locked | `profiles.is_seller` is not `true` for that user. |
 | Checkout says delivery unavailable | No fee is set for the wilaya, or the delivery method is disabled in settings. |
-| Manual payment is missing | The public payment page is disabled or no payment method is enabled. |
+| Manual payment is missing | Expected in the MVP. Only pay on delivery is offered; historical manual orders remain visible in the dashboard. |
 | Orders fail with a server error | `SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY` is missing in the Cloudflare environment. |
 | Uploads fail | The user is not a seller, the original is over 20 MB, the compressed copy still exceeds 5 MB, or the MIME type is not JPEG/PNG/WebP. |
 | No email arrives | Resend is not configured, the sender domain is not verified, or the recipient is not allowed by the Resend plan. Orders still succeed. |

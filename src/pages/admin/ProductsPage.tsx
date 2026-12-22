@@ -28,6 +28,7 @@ import { supabase } from '../../lib/supabase'
 import { deleteUnreferencedImages } from '../../lib/storage'
 import { cn, foldText } from '../../lib/utils'
 import type { Category, Product } from '../../types/domain'
+import { useStoreLanguage } from '../../context/StoreLanguageContext'
 
 interface ProductsData {
   products: Product[]
@@ -52,7 +53,8 @@ async function loadProducts(storeId: string | null): Promise<ProductsData> {
 type Visibility = 'all' | 'active' | 'hidden'
 
 export function ProductsPage() {
-  useDocumentTitle('Products')
+  const { t } = useStoreLanguage()
+  useDocumentTitle(t('adminProducts'))
   const { showToast } = useToast()
   const { storeId, store } = useStoreSettingsContext()
   const { data, loading, error, refresh, setData } = useAsyncData(
@@ -113,7 +115,7 @@ export function ProductsPage() {
         : current,
     )
     showToast(
-      product.is_active ? `${product.name} is now hidden.` : `${product.name} is now visible.`,
+      t(product.is_active ? 'adminNowHidden' : 'adminNowVisible', { name: product.name }),
       'info',
     )
   }
@@ -154,25 +156,25 @@ export function ProductsPage() {
           }
         : current,
     )
-    showToast(`${name} deleted.`)
+    showToast(t('adminProductDeletedToast', { name }))
   }
 
   return (
     <div>
       <PageHeader
-        eyebrow="Catalogue"
-        title="Products"
-        description="Add products, manage stock, and control what appears on the storefront."
+        eyebrow={t('adminCatalogue')}
+        title={t('adminProducts')}
+        description={t('adminProductsDesc')}
         actions={
           <>
             <Button variant="admin-secondary" shape="rounded" size="sm" onClick={refresh} loading={loading}>
               <RefreshIcon className="h-4 w-4" />
-              Refresh
+              {t('adminRefresh')}
             </Button>
             {store && activeCount >= store.max_products ? (
               <Button variant="admin" shape="rounded" size="sm" disabled>
                 <PlusIcon className="h-4 w-4" />
-                Product limit reached
+                {t('adminProductLimitReached')}
               </Button>
             ) : (
               <Link
@@ -180,7 +182,7 @@ export function ProductsPage() {
                 className={buttonStyles({ variant: 'admin', shape: 'rounded', size: 'sm' })}
               >
                 <PlusIcon className="h-4 w-4" />
-                Add product
+                {t('adminAddProduct')}
               </Link>
             )}
           </>
@@ -188,20 +190,20 @@ export function ProductsPage() {
       />
 
       {store && activeCount >= store.max_products && (
-        <Alert tone="warning" className="mt-5" title="Product limit reached">
+        <Alert tone="warning" className="mt-5" title={t('adminProductLimitReached')}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span>This plan allows {store.max_products} active products. Hide or delete a product, or upgrade your plan to add more.</span>
-            <Link to="/admin/plan" className="inline-flex shrink-0 items-center rounded-lg border border-warning/40 bg-paper px-3 py-1.5 text-xs font-semibold text-warning hover:bg-warning-soft">View plans</Link>
+            <span>{t('adminProductLimitHint', { count: store.max_products })}</span>
+            <Link to="/admin/plan" className="inline-flex shrink-0 items-center rounded-lg border border-warning/40 bg-paper px-3 py-1.5 text-xs font-semibold text-warning hover:bg-warning-soft">{t('adminViewPlans')}</Link>
           </div>
         </Alert>
       )}
 
       {error && (
-        <Alert tone="error" className="mt-5" title="Products could not be loaded">
+        <Alert tone="error" className="mt-5" title={t('adminProductsLoadError')}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>{error}</span>
             <Button variant="admin-secondary" size="sm" shape="rounded" onClick={refresh}>
-              Try again
+              {t('adminTryAgain')}
             </Button>
           </div>
         </Alert>
@@ -214,8 +216,8 @@ export function ProductsPage() {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search products"
-            aria-label="Search products"
+            placeholder={t('adminSearchProductsLabel')}
+            aria-label={t('adminSearchProductsLabel')}
             className="admin-field h-10 pl-10 pr-9"
           />
           {search && (
@@ -223,7 +225,7 @@ export function ProductsPage() {
               type="button"
               onClick={() => setSearch('')}
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-steel/80 hover:bg-frost/60 hover:text-navy"
-              aria-label="Clear product search"
+              aria-label={t('adminClearProductSearch')}
             >
               <XIcon className="h-4 w-4" />
             </button>
@@ -233,9 +235,9 @@ export function ProductsPage() {
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
-              ['all', `All ${data ? `(${data.products.length})` : ''}`],
-              ['active', `Visible ${data ? `(${activeCount})` : ''}`],
-              ['hidden', `Hidden ${data ? `(${data.products.length - activeCount})` : ''}`],
+              ['all', t('adminAllCount', { count: data ? data.products.length : 0 })],
+              ['active', t('adminVisibleCount', { count: activeCount })],
+              ['hidden', t('adminHiddenCount', { count: data ? data.products.length - activeCount : 0 })],
             ] as Array<[Visibility, string]>
           ).map(([value, label]) => (
             <button
@@ -257,18 +259,18 @@ export function ProductsPage() {
 
       <p className="mt-4 text-xs text-steel">
         {loading
-          ? 'Loading products…'
-          : `${filtered.length} product${filtered.length === 1 ? '' : 's'} shown`}
+          ? t('adminLoadingProducts')
+          : t(filtered.length === 1 ? 'adminProductsShownOne' : 'adminProductsShown', { count: filtered.length })}
       </p>
 
       <div className="mt-3 overflow-hidden admin-panel rounded-xl border border-edge bg-paper shadow-sm">
         <div className="hidden grid-cols-[3.2rem_1.7fr_0.8fr_0.6fr_0.8fr_auto] gap-4 border-b border-edge bg-frost/30 px-4 py-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-steel lg:grid">
-          <span>Image</span>
-          <span>Product</span>
-          <span>Price</span>
-          <span>Stock</span>
-          <span>Visibility</span>
-          <span className="text-right">Actions</span>
+          <span>{t('adminImage')}</span>
+          <span>{t('adminProduct')}</span>
+          <span>{t('adminPrice')}</span>
+          <span>{t('adminStock')}</span>
+          <span>{t('adminVisibility')}</span>
+          <span className="text-right">{t('adminActions')}</span>
         </div>
 
         {loading && !data ? (
@@ -280,11 +282,11 @@ export function ProductsPage() {
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={<PackageIcon className="h-5 w-5" />}
-            title={data?.products.length ? 'No matching products' : 'No products yet'}
+            title={data?.products.length ? t('adminNoMatchingProducts') : t('adminNoProductsYet')}
             description={
               data?.products.length
-                ? 'Try another search or switch the visibility filter.'
-                : 'Add your first product to open the storefront collection.'
+                ? t('adminNoMatchingProductsHint')
+                : t('adminNoProductsYetHint')
             }
             action={
               data?.products.length ? (
@@ -297,7 +299,7 @@ export function ProductsPage() {
                     setVisibility('all')
                   }}
                 >
-                  Clear filters
+                  {t('adminClearFilters')}
                 </Button>
               ) : (
                 <Link
@@ -305,7 +307,7 @@ export function ProductsPage() {
                   className={buttonStyles({ variant: 'admin', shape: 'rounded', size: 'sm' })}
                 >
                   <PlusIcon className="h-4 w-4" />
-                  Add product
+                  {t('adminAddProduct')}
                 </Link>
               )
             }
@@ -351,8 +353,8 @@ export function ProductsPage() {
                       </Link>
                       <p className="mt-0.5 truncate text-xs text-steel">
                         {product.category_id
-                          ? categoryNameById.get(product.category_id) || 'Uncategorised'
-                          : 'Uncategorised'}
+                          ? categoryNameById.get(product.category_id) || t('adminUncategorised')
+                          : t('adminUncategorised')}
                         {product.description ? ` · ${product.description}` : ''}
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-2 lg:hidden">
@@ -360,10 +362,10 @@ export function ProductsPage() {
                           {formatDzd(product.price_dzd)}
                         </span>
                         <span className="text-xs text-steel">
-                          Stock {product.stock_quantity}
+                          {t('adminStockCount', { count: product.stock_quantity })}
                         </span>
                         <Badge tone={product.is_active ? 'success' : 'neutral'}>
-                          {product.is_active ? 'Visible' : 'Hidden'}
+                          {product.is_active ? t('adminVisible') : t('adminHidden')}
                         </Badge>
                       </div>
                     </div>
@@ -387,7 +389,7 @@ export function ProductsPage() {
                 </p>
                 <div className="hidden lg:block">
                   <Badge tone={product.is_active ? 'success' : 'neutral'}>
-                    {product.is_active ? 'Visible' : 'Hidden'}
+                    {product.is_active ? t('adminVisible') : t('adminHidden')}
                   </Badge>
                 </div>
 
@@ -400,7 +402,7 @@ export function ProductsPage() {
                       size: 'sm',
                     })}
                   >
-                    Edit
+                    {t('adminEdit')}
                   </Link>
                   <button
                     type="button"
@@ -409,16 +411,16 @@ export function ProductsPage() {
                     className="rounded-lg border border-edge bg-paper px-2.5 py-1.5 text-xs font-semibold text-steel transition-colors hover:bg-frost/40 disabled:opacity-50"
                   >
                     {busyId === product.id
-                      ? 'Saving…'
+                      ? t('adminSaving')
                       : product.is_active
-                        ? 'Hide'
-                        : 'Show'}
+                        ? t('adminHide')
+                        : t('adminShow')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(product)}
                     className="rounded-lg border border-danger/30 bg-paper p-2 text-danger transition-colors hover:bg-danger-soft"
-                    aria-label={`Delete ${product.name}`}
+                    aria-label={t('adminDeleteNamed', { name: product.name })}
                   >
                     <TrashIcon className="h-3.5 w-3.5" />
                   </button>
@@ -433,10 +435,10 @@ export function ProductsPage() {
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => void handleDelete()}
-        title={`Delete ${deleteTarget?.name || 'product'}?`}
-        description="The product will be removed from the storefront. Past orders keep their product name and price, but stock restoration will no longer include this product."
-        confirmLabel="Delete product"
-        cancelLabel="Keep product"
+        title={t('adminDeleteProductTitle', { name: deleteTarget?.name || 'product' })}
+        description={t('adminDeleteProductHint')}
+        confirmLabel={t('adminDeleteProduct')}
+        cancelLabel={t('adminKeepProduct')}
         tone="danger"
         loading={deleting}
       />

@@ -22,6 +22,7 @@ import { ORDER_STATUSES, ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS } from '../.
 import { supabase } from '../../lib/supabase'
 import { cn, foldText } from '../../lib/utils'
 import type { Order, OrderStatus } from '../../types/domain'
+import { useStoreLanguage } from '../../context/StoreLanguageContext'
 
 const PAGE_LIMIT = 200
 
@@ -38,7 +39,8 @@ async function loadOrders(storeId: string | null): Promise<Order[]> {
 }
 
 export function OrdersPage() {
-  useDocumentTitle('Orders')
+  const { t } = useStoreLanguage()
+  useDocumentTitle(t('adminOrders'))
   const [searchParams, setSearchParams] = useSearchParams()
   const initialStatus = searchParams.get('status')
   const [status, setStatus] = useState<OrderStatus | 'ALL'>(
@@ -87,9 +89,9 @@ export function OrdersPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Orders"
-        title="Orders"
-        description="Every order placed through the storefront. Open an order to update its status or add private notes."
+        eyebrow={t('adminOrders')}
+        title={t('adminOrders')}
+        description={t('adminOrdersDesc')}
         actions={
           <Button
             variant="admin-secondary"
@@ -99,17 +101,17 @@ export function OrdersPage() {
             loading={loading}
           >
             <RefreshIcon className="h-4 w-4" />
-            Refresh
+            {t('adminRefresh')}
           </Button>
         }
       />
 
       {error && (
-        <Alert tone="error" className="mt-5" title="Orders could not be loaded">
+        <Alert tone="error" className="mt-5" title={t('adminOrdersLoadError')}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>{error}</span>
             <Button variant="admin-secondary" size="sm" shape="rounded" onClick={refresh}>
-              Try again
+              {t('adminTryAgain')}
             </Button>
           </div>
         </Alert>
@@ -122,8 +124,8 @@ export function OrdersPage() {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search order, name, phone, wilaya…"
-            aria-label="Search orders"
+            placeholder={t('adminSearchOrders')}
+            aria-label={t('adminSearchOrdersLabel')}
             className="admin-field h-10 pl-10 pr-9"
           />
           {search && (
@@ -131,7 +133,7 @@ export function OrdersPage() {
               type="button"
               onClick={() => setSearch('')}
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-steel/80 hover:bg-frost/60 hover:text-navy"
-              aria-label="Clear order search"
+              aria-label={t('adminClearOrderSearch')}
             >
               <XIcon className="h-4 w-4" />
             </button>
@@ -149,7 +151,7 @@ export function OrdersPage() {
                 : 'border-edge bg-paper text-steel hover:border-brand/40',
             )}
           >
-            All {data ? `(${data.length})` : ''}
+            {t('adminAllCount', { count: data ? data.length : 0 })}
           </button>
           {ORDER_STATUSES.map((value) => (
             <button
@@ -163,7 +165,7 @@ export function OrdersPage() {
                   : 'border-edge bg-paper text-steel hover:border-brand/40',
               )}
             >
-              {ORDER_STATUS_LABELS[value]} {data ? `(${counts.get(value) || 0})` : ''}
+              {ORDER_STATUS_LABELS[value]} {data ? t('adminCountBadge', { count: counts.get(value) || 0 }) : ''}
             </button>
           ))}
         </div>
@@ -172,21 +174,21 @@ export function OrdersPage() {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-steel">
         <p>
           {loading
-            ? 'Loading orders…'
-            : `${filtered.length} order${filtered.length === 1 ? '' : 's'} shown`}
+            ? t('adminLoadingOrders')
+            : t(filtered.length === 1 ? 'adminOrdersShownOne' : 'adminOrdersShown', { count: filtered.length })}
         </p>
         {data && data.length >= PAGE_LIMIT && (
-          <p>The most recent {PAGE_LIMIT} orders are loaded.</p>
+          <p>{t('adminRecentOrdersLoaded', { count: PAGE_LIMIT })}</p>
         )}
       </div>
 
       <div className="mt-3 overflow-hidden admin-panel rounded-xl border border-edge bg-paper shadow-sm">
         <div className="hidden grid-cols-[1.2fr_1.3fr_1fr_0.7fr_0.8fr_2rem] gap-4 border-b border-edge bg-frost/30 px-4 py-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-steel lg:grid">
-          <span>Order</span>
-          <span>Customer</span>
-          <span>Delivery</span>
-          <span>Total</span>
-          <span>Status</span>
+          <span>{t('adminOrder')}</span>
+          <span>{t('adminCustomer')}</span>
+          <span>{t('adminDelivery')}</span>
+          <span>{t('adminTotal')}</span>
+          <span>{t('adminStatus')}</span>
           <span />
         </div>
 
@@ -201,11 +203,11 @@ export function OrdersPage() {
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={<ClipboardListIcon className="h-5 w-5" />}
-            title={data?.length ? 'No matching orders' : 'No orders yet'}
+            title={data?.length ? t('adminNoMatchingOrders') : t('adminNoOrdersYet')}
             description={
               data?.length
-                ? 'Try another status filter or clear the search.'
-                : 'Orders placed through the storefront will appear here.'
+                ? t('adminNoMatchingOrdersHint')
+                : t('adminNoOrdersHint')
             }
             action={
               data?.length ? (
@@ -218,7 +220,7 @@ export function OrdersPage() {
                     changeStatus('ALL')
                   }}
                 >
-                  Clear filters
+                  {t('adminClearFilters')}
                 </Button>
               ) : undefined
             }

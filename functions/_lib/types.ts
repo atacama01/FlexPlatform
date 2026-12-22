@@ -5,6 +5,11 @@ export interface Env {
   EMAIL_FROM?: string
   SITE_URL?: string
   IP_HASH_SALT?: string
+  CLOUDFLARE_API_TOKEN?: string
+  CLOUDFLARE_ACCOUNT_ID?: string
+  CLOUDFLARE_PAGES_PROJECT?: string
+  CLOUDFLARE_PAGES_HOST?: string
+  CLOUDFLARE_API_BASE?: string
 }
 
 export interface RpcOrderItem {

@@ -1,4 +1,4 @@
-import type { ApiErrorBody, DeliveryMethod, OrderReceipt, PaymentMethod } from '../types/domain'
+import type { ApiErrorBody, DeliveryMethod, OrderReceipt } from '../types/domain'
 
 export class CheckoutApiError extends Error {
   code: string
@@ -26,7 +26,7 @@ export interface CreateOrderPayload {
   }
   items: Array<{ productId: string; quantity: number; tierQuantity?: number | null }>
   deliveryMethod: DeliveryMethod
-  paymentMethod: PaymentMethod
+  paymentMethod: 'COD'
   expectedSubtotalDzd: number
   expectedShippingFeeDzd: number
   website?: string

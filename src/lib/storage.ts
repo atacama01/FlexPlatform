@@ -13,12 +13,20 @@ export const THUMBNAIL_MAX_SIDE = 500
 export const THUMBNAIL_QUALITY = 0.8
 export { MAX_ORIGINAL_IMAGE_BYTES }
 
-export function validateImageFile(file: File): string | null {
+interface ImageValidationMessages {
+  invalidType?: string
+  tooLarge?: string
+}
+
+export function validateImageFile(
+  file: File,
+  messages: ImageValidationMessages = {},
+): string | null {
   if (!ALLOWED_TYPES.includes(file.type)) {
-    return 'Choose a JPEG, PNG, or WebP image.'
+    return messages.invalidType ?? 'Choose a JPEG, PNG, or WebP image.'
   }
   if (file.size > MAX_ORIGINAL_IMAGE_BYTES) {
-    return 'Images must be 20 MB or smaller.'
+    return messages.tooLarge ?? 'Images must be 20 MB or smaller.'
   }
   return null
 }

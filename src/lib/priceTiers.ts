@@ -25,20 +25,35 @@ export function normalizePriceTiers(value: unknown): PriceTier[] {
     .slice(0, MAX_PRICE_TIERS)
 }
 
-export function validatePriceTiers(basePriceDzd: number, tiers: PriceTier[]): string | null {
-  if (tiers.length > MAX_PRICE_TIERS) return `A product can have at most ${MAX_PRICE_TIERS} price offers.`
+interface PriceTierValidationMessages {
+  maxOffers?: string
+  invalidQuantity?: string
+  invalidPrice?: string
+  duplicateQuantity?: string
+  tooExpensive?: (quantity: number, total: number) => string
+}
+
+export function validatePriceTiers(
+  basePriceDzd: number,
+  tiers: PriceTier[],
+  messages: PriceTierValidationMessages = {},
+): string | null {
+  if (tiers.length > MAX_PRICE_TIERS) {
+    return messages.maxOffers ?? `A product can have at most ${MAX_PRICE_TIERS} price offers.`
+  }
   const seen = new Set<number>()
   for (const tier of tiers) {
     if (!Number.isInteger(tier.quantity) || tier.quantity < 2 || tier.quantity > 99) {
-      return 'Each offer quantity must be a whole number between 2 and 99.'
+      return messages.invalidQuantity ?? 'Each offer quantity must be a whole number between 2 and 99.'
     }
     if (!Number.isInteger(tier.total_dzd) || tier.total_dzd < 1 || tier.total_dzd > 1000000) {
-      return 'Each offer price must be a whole number between 1 and 1,000,000 DZD.'
+      return messages.invalidPrice ?? 'Each offer price must be a whole number between 1 and 1,000,000 DZD.'
     }
-    if (seen.has(tier.quantity)) return 'Offer quantities must be unique.'
+    if (seen.has(tier.quantity)) return messages.duplicateQuantity ?? 'Offer quantities must be unique.'
     seen.add(tier.quantity)
     if (basePriceDzd > 0 && tier.total_dzd >= basePriceDzd * tier.quantity) {
-      return `The ${tier.quantity}-unit offer must cost less than ${basePriceDzd * tier.quantity} DZD.`
+      const total = basePriceDzd * tier.quantity
+      return messages.tooExpensive?.(tier.quantity, total) ?? `The ${tier.quantity}-unit offer must cost less than ${total} DZD.`
     }
   }
   return null

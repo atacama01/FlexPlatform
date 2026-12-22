@@ -8,16 +8,18 @@ import { useStoreSettingsContext } from '../../context/StoreSettingsContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { CustomizationTab } from './settings/CustomizationTab'
 import { SettingsFormProvider, useSettingsForm } from './settings/form'
+import { useStoreLanguage } from '../../context/StoreLanguageContext'
 
 function CustomizationContent({ error, onRetry }: { error: string | null; onRetry: () => void }) {
   const { saving, formError, handleSubmit } = useSettingsForm()
+  const { t } = useStoreLanguage()
 
   return (
     <div>
       <PageHeader
-        eyebrow="Customization"
-        title="Store customization"
-        description="Your logo, name, description, colors, and mascot. Changes apply across the whole storefront, including dark mode."
+        eyebrow={t('adminCustomization')}
+        title={t('adminStoreCustomization')}
+        description={t('adminStoreCustomizationDesc')}
         actions={
           <>
             <Link
@@ -25,7 +27,7 @@ function CustomizationContent({ error, onRetry }: { error: string | null; onRetr
               className={buttonStyles({ variant: 'admin-secondary', shape: 'rounded', size: 'sm' })}
             >
               <SettingsIcon className="h-4 w-4" />
-              All settings
+              {t('adminAllSettings')}
             </Link>
             <Button
               type="submit"
@@ -36,18 +38,18 @@ function CustomizationContent({ error, onRetry }: { error: string | null; onRetr
               loading={saving}
             >
               <CheckIcon className="h-4 w-4" />
-              Save changes
+              {t('adminSaveChanges')}
             </Button>
           </>
         }
       />
 
       {error && (
-        <Alert tone="warning" className="mt-5" title="Latest settings could not be refreshed">
+        <Alert tone="warning" className="mt-5" title={t('adminLatestSettingsError')}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>{error}</span>
             <Button variant="admin-secondary" size="sm" shape="rounded" onClick={onRetry}>
-              Try again
+              {t('adminTryAgain')}
             </Button>
           </div>
         </Alert>
@@ -59,14 +61,15 @@ function CustomizationContent({ error, onRetry }: { error: string | null; onRetr
       </form>
 
       <p className="mt-4 text-center text-[0.68rem] leading-5 text-steel">
-        Changes take effect on the storefront immediately after saving.
+        {t('adminSettingsSavedNote')}
       </p>
     </div>
   )
 }
 
 export function CustomizationPage() {
-  useDocumentTitle('Store customization')
+  const { t } = useStoreLanguage()
+  useDocumentTitle(t('adminStoreCustomization'))
   const { settings, store, storeId, loading, error, refresh } = useStoreSettingsContext()
 
   if (loading && !settings) {
@@ -83,11 +86,11 @@ export function CustomizationPage() {
 
   if (error && !settings) {
     return (
-      <Alert tone="error" title="Store settings could not be loaded">
+      <Alert tone="error" title={t('adminSettingsLoadError')}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <span>{error}</span>
           <Button variant="admin-secondary" size="sm" shape="rounded" onClick={refresh}>
-            Try again
+            {t('adminTryAgain')}
           </Button>
         </div>
       </Alert>

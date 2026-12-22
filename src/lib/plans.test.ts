@@ -16,6 +16,7 @@ describe('plan configuration', () => {
       maxImages: 20,
       maxCategories: 5,
       customerEmails: false,
+      customDomain: false,
       showBranding: true,
     })
     expect(getPlan('starter')).toMatchObject({
@@ -25,6 +26,7 @@ describe('plan configuration', () => {
       maxImages: 40,
       maxCategories: 10,
       customerEmails: false,
+      customDomain: true,
       showBranding: true,
     })
     expect(getPlan('pro')).toMatchObject({
@@ -34,6 +36,7 @@ describe('plan configuration', () => {
       maxImages: 120,
       maxCategories: 30,
       customerEmails: true,
+      customDomain: true,
       showBranding: false,
     })
   })

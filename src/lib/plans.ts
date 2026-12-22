@@ -11,6 +11,7 @@ export interface PlanConfig {
   maxImages: number
   maxCategories: number
   customerEmails: boolean
+  customDomain: boolean
   showBranding: boolean
 }
 
@@ -25,6 +26,7 @@ export const PLANS: PlanConfig[] = [
     maxImages: 20,
     maxCategories: 5,
     customerEmails: false,
+    customDomain: false,
     showBranding: true,
   },
   {
@@ -37,6 +39,7 @@ export const PLANS: PlanConfig[] = [
     maxImages: 40,
     maxCategories: 10,
     customerEmails: false,
+    customDomain: true,
     showBranding: true,
   },
   {
@@ -49,6 +52,7 @@ export const PLANS: PlanConfig[] = [
     maxImages: 120,
     maxCategories: 30,
     customerEmails: true,
+    customDomain: true,
     showBranding: false,
   },
 ]

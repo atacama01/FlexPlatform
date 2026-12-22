@@ -16,6 +16,7 @@ import {
 } from '../../../lib/storeTheme'
 import { cn } from '../../../lib/utils'
 import { SettingToggle, useSettingsForm } from './form'
+import { useStoreLanguage } from '../../../context/StoreLanguageContext'
 
 const mascotPreviews = import.meta.glob('../../../assets/*/svg/idle.svg', {
   eager: true,
@@ -27,6 +28,7 @@ function mascotPreview(pack: string): string | undefined {
 }
 
 export function CustomizationTab() {
+  const { t } = useStoreLanguage()
   const {
     form,
     setField,
@@ -42,14 +44,14 @@ export function CustomizationTab() {
         <div className="flex items-center gap-2">
           <StoreIcon className="h-4 w-4 text-steel" />
           <h2 className="font-display text-lg font-semibold text-navy">
-            Storefront identity
+            {t('adminStorefrontIdentity')}
           </h2>
         </div>
 
         <div className="mt-4 space-y-4">
           <Input
             variant="admin"
-            label="Store name"
+            label={t('adminStoreName')}
             required
             maxLength={120}
             value={form.storeName}
@@ -58,27 +60,27 @@ export function CustomizationTab() {
           />
           <Textarea
             variant="admin"
-            label="Short description"
+            label={t('adminShortDescription')}
             maxLength={2000}
             rows={4}
             value={form.storeDescription}
             onChange={(event) => setField('storeDescription', event.target.value)}
             error={fieldErrors.storeDescription}
-            hint="Shown on the home page and footer. Keep it short and personal."
+            hint={t('adminStoreDescriptionHint')}
           />
 
           <div>
             <p className="mb-1.5 block text-[0.8rem] font-semibold text-navy">
-              Store colors
+              {t('adminStoreColors')}
             </p>
             <p className="mb-3 text-xs leading-5 text-steel">
-              Pick a color or paste a hex code such as #FFC0CB. Primary drives buttons and main brand elements, secondary supports surfaces, and the extra color is used sparingly for highlights (about 10%). Dark mode adapts automatically from the same colors.
+              {t('adminStoreColorsHint')}
             </p>
             <div className="grid gap-3 sm:grid-cols-3">
               {([
-                { key: 'themePrimaryColor', label: 'Primary color', hint: 'Main brand & buttons' },
-                { key: 'themeSecondaryColor', label: 'Secondary color', hint: 'Surfaces & support' },
-                { key: 'themeAccentColor', label: 'Extra accent', hint: 'Highlights (~10%)' },
+                { key: 'themePrimaryColor', label: t('adminPrimaryColor'), hint: t('adminPrimaryHint') },
+                { key: 'themeSecondaryColor', label: t('adminSecondaryColor'), hint: t('adminSecondaryHint') },
+                { key: 'themeAccentColor', label: t('adminAccentColor'), hint: t('adminAccentHint') },
               ] as const).map((item) => (
                 <div key={item.key} className="admin-swatch rounded-lg border border-edge bg-frost/20 p-3">
                   <label htmlFor={`color-${item.key}`} className="block text-xs font-semibold text-navy">{item.label}</label>
@@ -104,7 +106,7 @@ export function CustomizationTab() {
                       maxLength={7}
                       spellCheck={false}
                       className="admin-field min-w-0 flex-1 font-mono text-xs uppercase"
-                      aria-label={`${item.label} hex code`}
+                      aria-label={t('adminHexCodeLabel', { label: item.label })}
                     />
                   </div>
                   {fieldErrors[item.key] && <p className="mt-2 text-xs text-danger">{fieldErrors[item.key]}</p>}
@@ -112,24 +114,24 @@ export function CustomizationTab() {
               ))}
             </div>
             <div className="mt-3 flex items-center gap-2 rounded-lg border border-edge bg-ice/50 px-3 py-2">
-              <span className="text-[0.68rem] font-semibold text-steel">Preview:</span>
+              <span className="text-[0.68rem] font-semibold text-steel">{t('adminPreview')}</span>
               <span className="admin-swatch-dot h-5 w-5 rounded-full border border-edge" style={{ backgroundColor: form.themePrimaryColor }} />
               <span className="admin-swatch-dot h-5 w-5 rounded-full border border-edge" style={{ backgroundColor: form.themeSecondaryColor }} />
               <span className="admin-swatch-dot h-5 w-5 rounded-full border border-edge" style={{ backgroundColor: form.themeAccentColor }} />
-              <span className="ml-auto text-[0.68rem] text-steel">Applied on the storefront after save.</span>
+              <span className="ml-auto text-[0.68rem] text-steel">{t('adminPreviewHint')}</span>
             </div>
           </div>
 
           <div>
             <p className="mb-1.5 block text-[0.8rem] font-semibold text-navy">
-              Store logo
+              {t('adminStoreLogo')}
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-edge bg-frost/30">
                 {form.logoUrl ? (
                   <img
                     src={form.logoUrl}
-                    alt="Store logo preview"
+                    alt={t('adminStoreLogoPreview')}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -157,7 +159,7 @@ export function CustomizationTab() {
                   onClick={() => logoInputRef.current?.click()}
                 >
                   <UploadIcon className="h-4 w-4" />
-                  {uploading ? 'Processing…' : 'Upload logo'}
+                  {uploading ? t('adminProcessing') : t('adminUploadLogo')}
                 </Button>
                 {form.logoUrl && (
                   <Button
@@ -169,14 +171,14 @@ export function CustomizationTab() {
                     onClick={() => setField('logoUrl', '')}
                   >
                     <XIcon className="h-4 w-4" />
-                    Remove
+                    {t('adminRemove')}
                   </Button>
                 )}
               </div>
             </div>
             <Input
               variant="admin"
-              label="Or use a logo URL"
+              label={t('adminLogoUrl')}
               type="url"
               className="mt-3"
               value={form.logoUrl}
@@ -194,15 +196,15 @@ export function CustomizationTab() {
             <SparklesIcon className="h-4 w-4 text-steel" />
             <div>
               <h2 className="font-display text-lg font-semibold text-navy">
-                Store mascot
+                {t('adminStoreMascot')}
               </h2>
               <p className="mt-0.5 text-xs text-steel">
-                A small companion that reacts while customers browse.
+                {t('adminStoreMascotHint')}
               </p>
             </div>
           </div>
           <Badge tone={form.mascotEnabled ? 'success' : 'warning'}>
-            {form.mascotEnabled ? 'Visible' : 'Hidden'}
+            {form.mascotEnabled ? t('adminVisible') : t('adminHidden')}
           </Badge>
         </div>
 
@@ -210,13 +212,13 @@ export function CustomizationTab() {
           <SettingToggle
             checked={form.mascotEnabled}
             onChange={(checked) => setField('mascotEnabled', checked)}
-            label="Show mascot"
-            description="Turn off to remove the mascot from the entire storefront."
+            label={t('adminShowMascot')}
+            description={t('adminShowMascotHint')}
           />
           {form.mascotEnabled && (
             <div>
               <p className="mb-2 block text-[0.8rem] font-semibold text-navy">
-                Mascot style
+                {t('adminMascotStyle')}
               </p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {MASCOT_PACKS.map((pack) => {
@@ -244,7 +246,7 @@ export function CustomizationTab() {
                 })}
               </div>
               <p className="mt-2 text-xs leading-5 text-steel">
-                The chosen style applies after saving. The mascot keeps its reactions and animations.
+                {t('adminMascotStyleHint')}
               </p>
             </div>
           )}

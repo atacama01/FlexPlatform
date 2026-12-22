@@ -21,6 +21,7 @@ import { databaseErrorMessage } from '../../lib/errors'
 import { supabase } from '../../lib/supabase'
 import { slugify } from '../../lib/utils'
 import type { Category } from '../../types/domain'
+import { useStoreLanguage } from '../../context/StoreLanguageContext'
 
 interface CategoriesData {
   categories: Category[]
@@ -52,7 +53,8 @@ async function loadCategories(storeId: string | null): Promise<CategoriesData> {
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export function CategoriesPage() {
-  useDocumentTitle('Categories')
+  const { t } = useStoreLanguage()
+  useDocumentTitle(t('adminCategories'))
   const { showToast } = useToast()
   const { storeId, store } = useStoreSettingsContext()
   const { data, loading, error, refresh } = useAsyncData(
@@ -101,16 +103,16 @@ export function CategoriesPage() {
     const trimmedSlug = slug.trim()
 
     if (trimmedName.length < 1 || trimmedName.length > 80) {
-      setFormError('Enter a category name between 1 and 80 characters.')
+      setFormError(t('adminCategoryNameHint'))
       return
     }
     if (!slugPattern.test(trimmedSlug)) {
-      setFormError('Use a slug with lowercase letters, numbers, and single hyphens.')
+      setFormError(t('adminCategorySlugHint'))
       return
     }
 
     if (store && !editing && (data?.categories.length ?? 0) >= store.max_categories) {
-      setFormError(`This plan allows ${store.max_categories} categories. Upgrade the store plan to add more.`)
+      setFormError(t('adminCategoryPlanLimit', { count: store.max_categories }))
       return
     }
 
@@ -136,7 +138,7 @@ export function CategoriesPage() {
     }
 
     setEditorOpen(false)
-    showToast(editing ? 'Category updated.' : 'Category created.')
+    showToast(editing ? t('adminCategoryUpdated') : t('adminCategoryCreated'))
     refresh()
   }
 
@@ -156,16 +158,16 @@ export function CategoriesPage() {
 
     const categoryName = deleteTarget.name
     setDeleteTarget(null)
-    showToast(`${categoryName} deleted. Its products are now uncategorised.`, 'info')
+    showToast(t('adminCategoryDeleted', { name: categoryName }), 'info')
     refresh()
   }
 
   return (
     <div>
       <PageHeader
-        eyebrow="Catalogue"
-        title="Categories"
-        description="Group products so customers can browse the collection more easily."
+        eyebrow={t('adminCatalogue')}
+        title={t('adminCategories')}
+        description={t('adminCategoriesDesc')}
         actions={
           <Button
             variant="admin"
@@ -175,37 +177,37 @@ export function CategoriesPage() {
             onClick={openCreate}
           >
             <PlusIcon className="h-4 w-4" />
-            Add category
+            {t('adminAddCategory')}
           </Button>
         }
       />
 
       {error && (
-        <Alert tone="error" className="mt-5" title="Categories could not be loaded">
+        <Alert tone="error" className="mt-5" title={t('adminCategoriesLoadError')}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>{error}</span>
             <Button variant="admin-secondary" size="sm" shape="rounded" onClick={refresh}>
-              Try again
+              {t('adminTryAgain')}
             </Button>
           </div>
         </Alert>
       )}
 
       {store && (data?.categories.length ?? 0) >= store.max_categories && (
-        <Alert tone="warning" className="mt-5" title="Category limit reached">
+        <Alert tone="warning" className="mt-5" title={t('adminCategoryLimitReached')}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span>This plan allows {store.max_categories} categories. Upgrade your plan to add more.</span>
-            <Link to="/admin/plan" className="inline-flex shrink-0 items-center rounded-lg border border-warning/40 bg-paper px-3 py-1.5 text-xs font-semibold text-warning hover:bg-warning-soft">View plans</Link>
+            <span>{t('adminCategoryLimitHint', { count: store.max_categories })}</span>
+            <Link to="/admin/plan" className="inline-flex shrink-0 items-center rounded-lg border border-warning/40 bg-paper px-3 py-1.5 text-xs font-semibold text-warning hover:bg-warning-soft">{t('adminViewPlans')}</Link>
           </div>
         </Alert>
       )}
 
       <div className="mt-5 overflow-hidden admin-panel rounded-xl border border-edge bg-paper shadow-sm">
         <div className="grid grid-cols-[1.5fr_1fr_auto] gap-4 border-b border-edge bg-frost/30 px-4 py-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-steel sm:grid-cols-[1.5fr_1fr_0.6fr_auto]">
-          <span>Name</span>
-          <span className="hidden sm:block">Slug</span>
-          <span>Products</span>
-          <span className="text-right">Actions</span>
+          <span>{t('adminName')}</span>
+          <span className="hidden sm:block">{t('adminSlug')}</span>
+          <span>{t('adminProducts')}</span>
+          <span className="text-right">{t('adminActions')}</span>
         </div>
 
         {loading && !data ? (
@@ -217,12 +219,12 @@ export function CategoriesPage() {
         ) : (data?.categories.length || 0) === 0 ? (
           <EmptyState
             icon={<TagIcon className="h-5 w-5" />}
-            title="No categories yet"
-            description="Categories are optional, but they make a larger collection easier to browse."
+            title={t('adminNoCategoriesYet')}
+            description={t('adminNoCategoriesYetHint')}
             action={
               <Button variant="admin" shape="rounded" size="sm" onClick={openCreate}>
                 <PlusIcon className="h-4 w-4" />
-                Add category
+                {t('adminAddCategory')}
               </Button>
             }
             className="border-edge bg-frost/30 py-12"
@@ -253,7 +255,7 @@ export function CategoriesPage() {
                     type="button"
                     onClick={() => openEdit(category)}
                     className="rounded-lg border border-edge bg-paper p-2 text-steel transition-colors hover:bg-frost/40 hover:text-navy"
-                    aria-label={`Edit ${category.name}`}
+                    aria-label={t('adminEditNamed', { name: category.name })}
                   >
                     <PencilIcon className="h-3.5 w-3.5" />
                   </button>
@@ -261,7 +263,7 @@ export function CategoriesPage() {
                     type="button"
                     onClick={() => setDeleteTarget(category)}
                     className="rounded-lg border border-danger/30 bg-paper p-2 text-danger transition-colors hover:bg-danger-soft"
-                    aria-label={`Delete ${category.name}`}
+                    aria-label={t('adminDeleteNamed', { name: category.name })}
                   >
                     <TrashIcon className="h-3.5 w-3.5" />
                   </button>
@@ -275,15 +277,15 @@ export function CategoriesPage() {
       <Modal
         open={editorOpen}
         onClose={closeEditor}
-        title={editing ? 'Edit category' : 'Add category'}
-        description="The slug is part of the category's internal identifier and must be unique."
+        title={editing ? t('adminEditCategory') : t('adminAddCategory')}
+        description={t('adminCategoryModalDesc')}
         size="sm"
         closeDisabled={saving}
       >
         <form onSubmit={handleSave} noValidate className="space-y-4">
           <Input
             variant="admin"
-            label="Name"
+            label={t('adminName')}
             required
             maxLength={80}
             value={name}
@@ -293,12 +295,12 @@ export function CategoriesPage() {
               if (!slugTouched) setSlug(slugify(value))
               setFormError(null)
             }}
-            placeholder="Home and living"
+            placeholder={t('adminCategoryNamePlaceholder')}
             autoFocus
           />
           <Input
             variant="admin"
-            label="Slug"
+            label={t('adminSlug')}
             required
             value={slug}
             onChange={(event) => {
@@ -306,8 +308,8 @@ export function CategoriesPage() {
               setSlugTouched(true)
               setFormError(null)
             }}
-            placeholder="home-and-living"
-            hint="Lowercase letters, numbers, and hyphens only."
+            placeholder={t('adminCategorySlugPlaceholder')}
+            hint={t('adminSlugFieldHint')}
           />
           {formError && <Alert tone="error">{formError}</Alert>}
           <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
@@ -318,10 +320,10 @@ export function CategoriesPage() {
               onClick={closeEditor}
               disabled={saving}
             >
-              Cancel
+              {t('adminCancel')}
             </Button>
             <Button type="submit" variant="admin" shape="rounded" loading={saving}>
-              {saving ? 'Saving…' : editing ? 'Save changes' : 'Create category'}
+              {saving ? t('adminSaving') : editing ? t('adminSaveChanges') : t('adminCreateCategory')}
             </Button>
           </div>
         </form>
@@ -331,10 +333,10 @@ export function CategoriesPage() {
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => void handleDelete()}
-        title={`Delete ${deleteTarget?.name || 'category'}?`}
-        description="The category will be removed. Any products in it will become uncategorised; the products themselves are not deleted."
-        confirmLabel="Delete category"
-        cancelLabel="Keep category"
+        title={t('adminDeleteProductTitle', { name: deleteTarget?.name || 'category' })}
+        description={t('adminDeleteCategoryHint')}
+        confirmLabel={t('adminDeleteCategory')}
+        cancelLabel={t('adminKeepCategory')}
         tone="danger"
         loading={deleting}
       />

@@ -69,14 +69,6 @@ export function StoreFooter() {
             <Link to={storePath('/cart')} className="block text-navy/80 hover:text-brand">
               {t('shoppingCart')}
             </Link>
-            {settings?.payment_page_enabled && (
-              <Link
-                to={storePath(`/pay/${settings.payment_slug}`)}
-                className="block text-navy/80 hover:text-brand"
-              >
-                {t('paymentInformation')}
-              </Link>
-            )}
             <Link
               to="/admin/login"
               className="block text-steel/80 hover:text-brand"

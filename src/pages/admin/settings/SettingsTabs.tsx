@@ -1,10 +1,15 @@
 import type { KeyboardEvent } from 'react'
 import { cn } from '../../../lib/utils'
+import {
+  useStoreLanguage,
+  type TranslationKey,
+} from '../../../context/StoreLanguageContext'
 
 export const settingsTabs = [
-  { id: 'customization', label: 'Customization' },
-  { id: 'delivery', label: 'Delivery & payment' },
-  { id: 'contact', label: 'Contact & opening' },
+  { id: 'customization', labelKey: 'adminCustomization' },
+  { id: 'delivery', labelKey: 'adminTabDelivery' },
+  { id: 'contact', labelKey: 'adminTabContact' },
+  { id: 'domain', labelKey: 'adminTabDomain' },
 ] as const
 
 export type SettingsTabId = (typeof settingsTabs)[number]['id']
@@ -20,6 +25,8 @@ export function SettingsTabs({
   active: SettingsTabId
   onSelect: (id: SettingsTabId) => void
 }) {
+  const { t } = useStoreLanguage()
+
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const current = settingsTabs.findIndex((tab) => tab.id === active)
     let next = current
@@ -41,7 +48,7 @@ export function SettingsTabs({
   return (
     <div
       role="tablist"
-      aria-label="Store settings sections"
+      aria-label={t('adminSettingsSections')}
       className="admin-tabs mt-5"
       onKeyDown={handleKeyDown}
     >
@@ -58,7 +65,7 @@ export function SettingsTabs({
           onClick={() => onSelect(tab.id)}
           className={cn('admin-tab', active === tab.id && 'admin-tab-active')}
         >
-          {tab.label}
+          {t(tab.labelKey as TranslationKey)}
         </button>
       ))}
     </div>

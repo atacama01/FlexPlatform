@@ -56,7 +56,7 @@ Responsibilities:
 - Map database result codes to HTTP statuses.
 - Send emails with `waitUntil`, so order responses do not wait for Resend.
 
-No other API routes exist. The storefront reads products, shipping rates, and settings directly from Supabase. Orders and payment methods are protected by RLS.
+The other API route group is `GET/POST/DELETE /api/domains` for Starter/Pro custom subdomains. The storefront reads products, shipping rates, and settings directly from Supabase. Orders and legacy payment methods are protected by RLS.
 
 ## 4. Headers and SPA routing
 
@@ -71,7 +71,7 @@ The CSP allows:
 
 - Supabase HTTPS and WebSocket connections.
 - HTTPS images (for image URLs and Supabase Storage).
-- `data:` images (QR previews).
+- `data:` images (browser-side product image previews).
 - Inline styles, which Tailwind and the UI rely on.
 
 If you add another external service, update `connect-src` or `img-src` in `public/_headers` in the same change.
@@ -104,15 +104,11 @@ npx wrangler pages secret put SUPABASE_SERVICE_ROLE_KEY --project-name flexstore
 
 Do not commit `.dev.vars` or `.wrangler/`.
 
-## 7. Custom domain
+## 7. Seller custom domains
 
-1. Add the domain in **Pages → Custom domains**.
-2. Follow the DNS instructions (a CNAME to `pages.dev`, or a nameserver setup).
-3. Update `SITE_URL` in the Pages environment variables to the final HTTPS origin.
-4. Update the Supabase Auth **Site URL** and redirect allow-list.
-5. Redeploy so email links use the new domain.
+Starter and Pro sellers add a CNAME subdomain from **Settings → Domain**. The app calls `/api/domains`, which verifies the hostname with Cloudflare before marking it active. Free stores cannot attach a domain; detached, pending, failed, and inactive hostnames never resolve to a storefront.
 
-QR codes use the browser's current origin, so they automatically point at the custom domain when generated from the deployed dashboard.
+The Pages project still needs `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PAGES_PROJECT`, and optional `CLOUDFLARE_PAGES_HOST` as server-only secrets. The seller dashboard and order emails always use the original platform domain.
 
 ## 8. Free-tier limits
 

@@ -21,6 +21,12 @@ const validForm: CheckoutFormValues = {
   paymentMethod: 'COD',
 }
 
+describe('checkout defaults', () => {
+  it('starts with pay on delivery selected', () => {
+    expect(emptyCheckoutForm.paymentMethod).toBe('COD')
+  })
+})
+
 describe('normalizePhone', () => {
   it('normalizes international Algerian prefixes', () => {
     expect(normalizePhone('+213 555 12 34 56')).toBe('0555123456')
@@ -61,7 +67,6 @@ describe('validateCheckoutForm', () => {
       address: 'x',
       email: 'not-an-email',
       deliveryMethod: '',
-      paymentMethod: '',
     })
 
     expect(result.success).toBe(false)
@@ -71,6 +76,15 @@ describe('validateCheckoutForm', () => {
     expect(result.errors.address).toBeTruthy()
     expect(result.errors.email).toBeTruthy()
     expect(result.errors.deliveryMethod).toBeTruthy()
+  })
+
+  it('rejects manual payment because MVP checkout is pay-on-delivery only', () => {
+    const result = validateCheckoutForm({
+      ...validForm,
+      paymentMethod: 'MANUAL',
+    } as unknown as CheckoutFormValues)
+
+    expect(result.success).toBe(false)
     expect(result.errors.paymentMethod).toBeTruthy()
   })
 

@@ -193,7 +193,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       commune: data.customer.commune,
       delivery_address: data.customer.address,
       delivery_method: data.deliveryMethod,
-      payment_method: data.paymentMethod,
+      payment_method: 'COD',
       notes: data.customer.notes || null,
       expected_subtotal_dzd: data.expectedSubtotalDzd,
       expected_shipping_fee_dzd: data.expectedShippingFeeDzd,
@@ -251,6 +251,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const store = storeResult.data
 
   const storeName = settings?.store_name || result.store?.name || 'Flex Store'
+  // Dashboard/order links must always stay on the original platform domain.
   const siteUrl = env.SITE_URL || new URL(request.url).origin
 
   if (!isNewOrder) {

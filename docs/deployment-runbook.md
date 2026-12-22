@@ -19,7 +19,7 @@ Direct Wrangler upload is used instead of Git integration because it is the fast
    - **Project URL** (`https://<ref>.supabase.co`)
    - **anon public** key
    - **service_role** key (secret; server-side only)
-5. Apply the five migrations in `supabase/migrations` in numeric order, create the seller user, and grant `is_seller`. See [supabase-setup.md](supabase-setup.md) sections 2–4.
+5. Apply all migrations in `supabase/migrations` in numeric order (including `0021_cod_only_checkout.sql`), create the seller user, and grant `is_seller`. See [supabase-setup.md](supabase-setup.md) sections 2–4.
 
 ### Cloudflare
 
@@ -59,6 +59,11 @@ IP_HASH_SALT=<long random string>
 # Optional email settings:
 RESEND_API_KEY=
 EMAIL_FROM=
+# Optional seller custom domains (Pages Write + Pages Read token):
+CLOUDFLARE_API_TOKEN=
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_PAGES_PROJECT=flexstore
+CLOUDFLARE_PAGES_HOST=flexstore-ivn.pages.dev
 ```
 
 Both files are ignored by `.gitignore`. Never commit them.
@@ -81,10 +86,11 @@ node scripts/deploy.mjs
 ## 4. Post-deploy verification
 
 1. Open `https://flexstore-ivn.pages.dev` — the storefront should load with live products.
-2. Visit `/admin/login` and sign in with the seller account.
-3. Place a test order through checkout and confirm it appears in **Orders**.
-4. Open a deep link such as `/admin/orders/<id>` and refresh — it must not 404 (`public/_redirects`).
-5. Check the browser console and the Pages function logs for errors.
+2. Visit `/admin/login` and sign in with the seller account. Toggle **عربي/EN** and confirm the dashboard switches between English LTR and Arabic RTL without layout overflow.
+3. Place a test order through checkout: the only payment option must be pay on delivery, and the order must appear in **Orders** with `COD`.
+4. Confirm `/admin/payments` and `/pay/<slug>` are no longer active routes.
+5. Open a deep link such as `/admin/orders/<id>` and refresh — it must not 404 (`public/_redirects`).
+6. Check the browser console and the Pages function logs for errors.
 
 ## 5. Redeploying after changes
 
@@ -97,4 +103,4 @@ node scripts/deploy.mjs
 - All of the above are free. Cloudflare Pages does not charge for this traffic level.
 - Supabase free projects pause after seven days of inactivity; the first visit after a pause can be slow.
 - Resend's free tier requires a verified sender domain for production sending; order creation works without email.
-- No custom domain is required. If one is added later, update `SITE_URL`, `VITE_SITE_URL`, and Supabase Auth URL configuration, then redeploy.
+- Seller custom domains are optional. They require the Cloudflare runtime variables above; without them, the Domain tab reports that custom domains are not configured. Do not put Cloudflare credentials in `VITE_` variables.

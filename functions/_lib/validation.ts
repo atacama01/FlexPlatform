@@ -51,7 +51,7 @@ export const orderRequestSchema = z.object({
     .min(1, 'Your cart is empty.')
     .max(20, 'Too many products in one order.'),
   deliveryMethod: z.enum(['HOME', 'PICKUP']),
-  paymentMethod: z.enum(['COD', 'MANUAL']),
+  paymentMethod: z.literal('COD'),
   expectedSubtotalDzd: z.number().int().min(0).optional(),
   expectedShippingFeeDzd: z.number().int().min(0).optional(),
   website: z.string().max(200).optional(),

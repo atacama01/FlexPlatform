@@ -17,3 +17,10 @@ SITE_URL=http://localhost:5173
 
 # A long random string used to hash customer IPs for rate limiting.
 IP_HASH_SALT=replace-with-a-long-random-string
+
+# Optional seller custom domains. Token needs Pages Write + Pages Read.
+# These stay server-side; never add them to a VITE_ variable.
+CLOUDFLARE_API_TOKEN=
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_PAGES_PROJECT=flexstore
+CLOUDFLARE_PAGES_HOST=flexstore-ivn.pages.dev

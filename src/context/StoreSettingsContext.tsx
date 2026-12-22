@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
+import { currentHostname, isCustomStoreHost } from '../lib/customDomain'
 import { supabase } from '../lib/supabase'
 import { resolveStoreTheme, storeThemeCssVars } from '../lib/storeTheme'
 import type { Store, StoreSettings } from '../types/domain'
@@ -10,6 +11,7 @@ interface StoreFrontResponse {
   ok: boolean
   store: Store
   settings: StoreSettings
+  custom_domain?: string | null
 }
 
 interface StoreSettingsContextValue {
@@ -35,6 +37,7 @@ interface Props {
 export function StoreSettingsProvider({ children, storeId: forcedStoreId }: Props) {
   const params = useParams<{ storeSlug?: string }>()
   const routeSlug = params.storeSlug || DEFAULT_STORE_SLUG
+  const customHost = !forcedStoreId && isCustomStoreHost()
   const [data, setData] = useState<StoreFrontResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -47,33 +50,46 @@ export function StoreSettingsProvider({ children, storeId: forcedStoreId }: Prop
     setLoading(true)
     setError(null)
 
-    void supabase
-      .rpc('get_store_front', {
-        p_store_id: forcedStoreId ?? null,
-        p_store_slug: forcedStoreId ? null : routeSlug,
-      })
-      .then(({ data: response, error: rpcError }) => {
-        if (!active) return
-        if (rpcError) {
-          setError(rpcError.message)
-          setData(null)
-        } else if (!response || !response.ok) {
-          setError(
-            forcedStoreId
+    const request = customHost
+      ? supabase.rpc('get_store_front_by_host', {
+          p_hostname: currentHostname(),
+        })
+      : supabase.rpc('get_store_front', {
+          p_store_id: forcedStoreId ?? null,
+          p_store_slug: forcedStoreId ? null : routeSlug,
+        })
+
+    void request.then(({ data: response, error: rpcError }) => {
+      if (!active) return
+      if (rpcError) {
+        setError(rpcError.message)
+        setData(null)
+      } else if (!response || !response.ok) {
+        setError(
+          customHost
+            ? 'This domain is not connected to an active store.'
+            : forcedStoreId
               ? 'This account is not linked to a store yet.'
               : 'This store does not exist or is not available.',
-          )
-          setData(null)
-        } else {
-          setData(response as StoreFrontResponse)
-        }
-        setLoading(false)
-      })
+        )
+        setData(null)
+      } else {
+        const payload = response as StoreFrontResponse
+        setData({
+          ...payload,
+          store: {
+            ...payload.store,
+            custom_domain: payload.custom_domain ?? null,
+          },
+        })
+      }
+      setLoading(false)
+    })
 
     return () => {
       active = false
     }
-  }, [forcedStoreId, routeSlug, nonce])
+  }, [customHost, forcedStoreId, routeSlug, nonce])
 
   const store = data?.store ?? null
   const themeVars = useMemo(() => storeThemeCssVars(resolveStoreTheme(store)), [store])
@@ -82,7 +98,10 @@ export function StoreSettingsProvider({ children, storeId: forcedStoreId }: Prop
     store,
     storeId: store?.id ?? null,
     storeSlug: store?.slug ?? routeSlug,
-    basePath: store && store.slug !== DEFAULT_STORE_SLUG ? `/s/${store.slug}` : '',
+    basePath:
+      store && !customHost && store.slug !== DEFAULT_STORE_SLUG
+        ? `/s/${store.slug}`
+        : '',
     loading,
     error,
     refresh,

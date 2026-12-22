@@ -23,6 +23,7 @@ import { errorMessage } from '../../lib/errors'
 import { PLANS } from '../../lib/plans'
 import { slugify } from '../../lib/utils'
 import type { PlanKey, StoreStatus } from '../../types/domain'
+import { useStoreLanguage } from '../../context/StoreLanguageContext'
 
 const planTone: Record<PlanKey, BadgeTone> = {
   free: 'neutral', starter: 'brand', pro: 'success',
@@ -57,7 +58,8 @@ const emptySeller: NewSellerForm = {
 }
 
 export function PlatformPage() {
-  useDocumentTitle('Platform controls')
+  const { t } = useStoreLanguage()
+  useDocumentTitle(t('adminPlatformControls'))
   const { isSuperAdmin } = useAuth()
   const [stores, setStores] = useState<PlatformStore[]>([])
   const [platform, setPlatform] = useState<PlatformState | null>(null)
@@ -111,7 +113,7 @@ export function PlatformPage() {
     try {
       const next = await setPlatformPaused(
         !platform.paused,
-        !platform.paused ? 'The platform is temporarily paused. Please try again soon.' : undefined,
+        !platform.paused ? t('adminPlatformOrdersPausedDefault') : undefined,
       )
       setPlatform(next)
     } catch (error) {
@@ -125,7 +127,7 @@ export function PlatformPage() {
     setFormError(null)
     if (!form.fullName.trim() || !form.email.trim() || form.password.length < 8 ||
         !form.storeName.trim() || !form.slug.trim()) {
-      setFormError('Complete every field. The password must be at least 8 characters.')
+      setFormError(t('adminCompleteEveryField'))
       return
     }
     setBusyId('create')
@@ -143,8 +145,8 @@ export function PlatformPage() {
 
   if (!isSuperAdmin) {
     return (
-      <Alert tone="error" title="Restricted area">
-        Only the platform super admin can manage stores and plans.
+      <Alert tone="error" title={t('adminRestricted')}>
+        {t('adminRestrictedHint')}
       </Alert>
     )
   }
@@ -152,20 +154,20 @@ export function PlatformPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Super admin"
-        title="Platform controls"
-        description="Onboard sellers, change plans, and keep platform usage inside the free-tier safety limits."
-        actions={<Button variant="admin-secondary" size="sm" shape="rounded" onClick={() => void load()}><RefreshIcon className="h-4 w-4" /> Refresh</Button>}
+        eyebrow={t('adminSuperAdmin')}
+        title={t('adminPlatformControls')}
+        description={t('adminPlatformDesc')}
+        actions={<Button variant="admin-secondary" size="sm" shape="rounded" onClick={() => void load()}><RefreshIcon className="h-4 w-4" /> {t('adminRefresh')}</Button>}
       />
 
-      {loadError && <Alert tone="error" title="Something went wrong">{loadError}</Alert>}
+      {loadError && <Alert tone="error" title={t('adminSomethingWrong')}>{loadError}</Alert>}
 
       <section className="admin-panel rounded-xl border border-edge bg-paper p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-lg font-semibold text-navy">Global pause</h2>
+            <h2 className="font-display text-lg font-semibold text-navy">{t('adminGlobalPause')}</h2>
             <p className="mt-1 text-sm text-steel">
-              Immediately stop every storefront from accepting new orders. Existing orders and admin access stay available.
+              {t('adminGlobalPauseHint')}
             </p>
           </div>
           <Button
@@ -175,28 +177,28 @@ export function PlatformPage() {
             disabled={busyId === 'platform' || !platform}
             onClick={() => void togglePause()}
           >
-            {platform?.paused ? 'Resume all stores' : 'Pause all stores'}
+            {platform?.paused ? t('adminResumeAllStores') : t('adminPauseAllStores')}
           </Button>
         </div>
         {platform?.paused && (
           <p className="mt-3 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
-            Orders are paused: {platform.paused_message}
+            {t('adminOrdersPaused', { message: platform.paused_message || '' })}
           </p>
         )}
       </section>
 
       <section>
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="font-display text-lg font-semibold text-navy">Seller stores</h2>
+          <h2 className="font-display text-lg font-semibold text-navy">{t('adminSellerStores')}</h2>
           <Button variant="admin" size="sm" shape="rounded" onClick={() => { setFormError(null); setCreatedLogin(null); setCreating(true) }}>
-            <PlusIcon className="h-4 w-4" /> Add seller
+            <PlusIcon className="h-4 w-4" /> {t('adminAddSeller')}
           </Button>
         </div>
 
         {loading && !stores.length ? (
           <div className="space-y-3"><Skeleton className="h-24 w-full rounded-xl bg-frost" /><Skeleton className="h-24 w-full rounded-xl bg-frost" /></div>
         ) : stores.length === 0 ? (
-          <Alert tone="info" title="No stores yet">Add your first seller to create a storefront.</Alert>
+          <Alert tone="info" title={t('adminNoStoresYet')}>{t('adminNoStoresYetHint')}</Alert>
         ) : (
           <div className="space-y-3">
             {stores.map((store) => (
@@ -209,7 +211,7 @@ export function PlatformPage() {
                       <Badge tone={store.status === 'active' ? 'success' : 'danger'}>{store.status}</Badge>
                     </div>
                     <p className="mt-1 text-xs text-steel">
-                      /s/{store.slug} · {store.owner_name || 'No owner'} · created {new Date(store.created_at).toLocaleDateString()}
+                      /s/{store.slug} · {store.owner_name || t('adminNoOwner')} · created {new Date(store.created_at).toLocaleDateString()}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -217,21 +219,21 @@ export function PlatformPage() {
                       to={store.slug === 'flex-store' ? '/' : `/s/${store.slug}`}
                       className={buttonStyles({ variant: 'admin-secondary', size: 'sm', shape: 'rounded' })}
                     >
-                      <ExternalLinkIcon className="h-4 w-4" /> View store
+                      <ExternalLinkIcon className="h-4 w-4" /> {t('adminViewStore')}
                     </Link>
                   </div>
                 </div>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div><p className="mb-1 text-xs font-semibold text-navy">Products</p><UsageBar used={store.products} limit={store.max_products} /></div>
-                  <div><p className="mb-1 text-xs font-semibold text-navy">Orders this month</p><UsageBar used={store.orders_this_month} limit={store.max_orders_per_month} /></div>
-                  <div><p className="mb-1 text-xs font-semibold text-navy">Images</p><span className="text-xs text-steel">Limit {store.max_images}</span></div>
-                  <div><p className="mb-1 text-xs font-semibold text-navy">Categories</p><span className="text-xs text-steel">Limit {store.max_categories}</span></div>
+                  <div><p className="mb-1 text-xs font-semibold text-navy">{t('adminProducts')}</p><UsageBar used={store.products} limit={store.max_products} /></div>
+                  <div><p className="mb-1 text-xs font-semibold text-navy">{t('adminOrdersThisMonth')}</p><UsageBar used={store.orders_this_month} limit={store.max_orders_per_month} /></div>
+                  <div><p className="mb-1 text-xs font-semibold text-navy">{t('adminImages')}</p><span className="text-xs text-steel">Limit {store.max_images}</span></div>
+                  <div><p className="mb-1 text-xs font-semibold text-navy">{t('adminCategories')}</p><span className="text-xs text-steel">Limit {store.max_categories}</span></div>
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-edge pt-4">
                   <label className="min-w-40 flex-1">
-                    <span className="mb-1 block text-xs font-semibold text-navy">Plan</span>
+                    <span className="mb-1 block text-xs font-semibold text-navy">{t('adminPlanLabel')}</span>
                     <Select
                       value={store.plan}
                       disabled={busyId === store.id}
@@ -247,7 +249,7 @@ export function PlatformPage() {
                       disabled={busyId === store.id}
                       onChange={(event) => void changeStore(store, { removeBranding: !event.target.checked })}
                     />
-                    Show “Powered by Flex Store”
+                    {t('adminShowBranding')}
                   </label>
                   <Button
                     variant={store.status === 'active' ? 'admin-secondary' : 'admin'}
@@ -256,7 +258,7 @@ export function PlatformPage() {
                     disabled={busyId === store.id}
                     onClick={() => void changeStore(store, { status: store.status === 'active' ? 'suspended' : 'active' })}
                   >
-                    {store.status === 'active' ? 'Suspend store' : 'Activate store'}
+                    {store.status === 'active' ? t('adminSuspendStore') : t('adminActivateStore')}
                   </Button>
                 </div>
               </div>
@@ -266,17 +268,22 @@ export function PlatformPage() {
       </section>
 
       <section className="admin-panel rounded-xl border border-edge bg-paper p-5">
-        <h2 className="font-display text-lg font-semibold text-navy">Plan pricing</h2>
+        <h2 className="font-display text-lg font-semibold text-navy">{t('adminPlanPricing')}</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {PLANS.map((plan) => (
             <div key={plan.key} className="rounded-xl border border-edge bg-frost/60 p-4">
               <p className="font-display text-base font-semibold text-navy">{plan.name}</p>
               <p className="mt-1 text-sm font-semibold text-brand">{plan.priceLabel}</p>
               <p className="mt-3 text-xs leading-5 text-steel">
-                {plan.maxProducts} products · {plan.maxOrdersPerMonth} orders/month · {plan.maxImages} images · {plan.maxCategories} categories
+                {t('adminPlanLimitsInline', {
+                  products: plan.maxProducts,
+                  orders: plan.maxOrdersPerMonth,
+                  images: plan.maxImages,
+                  categories: plan.maxCategories,
+                })}
               </p>
               <p className="mt-2 text-xs text-steel">
-                {plan.key === 'pro' ? 'Customer emails optional · no Flex Store badge' : 'Customer emails off · Flex Store badge shown'}
+                {plan.key === 'pro' ? t('adminCustomerEmailsOptional') : t('adminCustomerEmailsOff')}
               </p>
             </div>
           ))}
@@ -286,39 +293,39 @@ export function PlatformPage() {
       <Modal
         open={creating}
         onClose={() => setCreating(false)}
-        title="Add a seller store"
-        description="Creates the seller login and an empty storefront. Share the credentials with the seller manually."
+        title={t('adminAddSellerStore')}
+        description={t('adminAddSellerStoreHint')}
         footer={
           <>
-            <Button variant="admin-secondary" size="sm" shape="rounded" onClick={() => setCreating(false)}>Close</Button>
+            <Button variant="admin-secondary" size="sm" shape="rounded" onClick={() => setCreating(false)}>{t('adminClose')}</Button>
             <Button variant="admin" size="sm" shape="rounded" disabled={busyId === 'create'} onClick={() => void handleCreate()}>
-              Create store
+              {t('adminCreateStore')}
             </Button>
           </>
         }
       >
         <div className="space-y-3">
           {createdLogin && (
-            <Alert tone="success" title="Seller account created">
-              <p>Email: <strong>{createdLogin.email}</strong></p>
-              <p>Temporary password: <strong>{createdLogin.temporaryPassword}</strong></p>
+            <Alert tone="success" title={t('adminSellerAccountCreated')}>
+              <p>{t('adminEmailAction')}: <strong>{createdLogin.email}</strong></p>
+              <p>{t('adminTemporaryPassword')}: <strong>{createdLogin.temporaryPassword}</strong></p>
               <Button
                 variant="admin-secondary"
                 size="sm"
                 shape="rounded"
                 onClick={() => void copyText(`${createdLogin.email}\n${createdLogin.temporaryPassword}`)}
               >
-                Copy credentials
+                {t('adminCopyCredentials')}
               </Button>
             </Alert>
           )}
-          {formError && <Alert tone="error" title="Could not create the store">{formError}</Alert>}
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">Seller name</span><Input value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} /></label>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">Seller email</span><Input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">Temporary password</span><Input type="text" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} /></label>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">Store name</span><Input value={form.storeName} onChange={(event) => setForm({ ...form, storeName: event.target.value, slug: form.slug || slugify(event.target.value) })} /></label>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">Store URL (/s/…)</span><Input value={form.slug} onChange={(event) => setForm({ ...form, slug: slugify(event.target.value) })} /></label>
-          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">Plan</span>
+          {formError && <Alert tone="error" title={t('adminCouldNotCreateStore')}>{formError}</Alert>}
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">{t('adminSellerName')}</span><Input value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} /></label>
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">{t('adminSellerEmail')}</span><Input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">{t('adminTemporaryPassword')}</span><Input type="text" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} /></label>
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">{t('adminStoreName')}</span><Input value={form.storeName} onChange={(event) => setForm({ ...form, storeName: event.target.value, slug: form.slug || slugify(event.target.value) })} /></label>
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">{t('adminStoreUrl')}</span><Input value={form.slug} onChange={(event) => setForm({ ...form, slug: slugify(event.target.value) })} /></label>
+          <label className="block"><span className="mb-1 block text-xs font-semibold text-navy">{t('adminPlanLabel')}</span>
             <Select value={form.plan} onChange={(event) => setForm({ ...form, plan: event.target.value as PlanKey })}>
               {PLANS.map((plan) => <option key={plan.key} value={plan.key}>{plan.name} — {plan.priceLabel}</option>)}
             </Select>

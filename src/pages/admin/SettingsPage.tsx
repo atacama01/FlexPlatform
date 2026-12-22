@@ -9,12 +9,14 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { ContactOpeningTab } from './settings/ContactOpeningTab'
 import { CustomizationTab } from './settings/CustomizationTab'
 import { DeliveryPaymentTab } from './settings/DeliveryPaymentTab'
+import { DomainTab } from './settings/DomainTab'
 import { SettingsFormProvider, useSettingsForm } from './settings/form'
 import {
   isSettingsTabId,
   SettingsTabs,
   type SettingsTabId,
 } from './settings/SettingsTabs'
+import { useStoreLanguage } from '../../context/StoreLanguageContext'
 
 function SettingsContent({
   activeTab,
@@ -28,13 +30,14 @@ function SettingsContent({
   onRetry: () => void
 }) {
   const { saving, formError, handleSubmit } = useSettingsForm()
+  const { t } = useStoreLanguage()
 
   return (
     <div>
       <PageHeader
-        eyebrow="Configuration"
-        title="Store settings"
-        description="Customize your storefront, set delivery and payment options, and manage contact details and opening status."
+        eyebrow={t('adminConfiguration')}
+        title={t('adminStoreSettings')}
+        description={t('adminSettingsDesc')}
         actions={
           <Button
             type="submit"
@@ -45,17 +48,17 @@ function SettingsContent({
             loading={saving}
           >
             <CheckIcon className="h-4 w-4" />
-            Save settings
+            {t('adminSaveSettings')}
           </Button>
         }
       />
 
       {error && (
-        <Alert tone="warning" className="mt-5" title="Latest settings could not be refreshed">
+        <Alert tone="warning" className="mt-5" title={t('adminLatestSettingsError')}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>{error}</span>
             <Button variant="admin-secondary" size="sm" shape="rounded" onClick={onRetry}>
-              Try again
+              {t('adminTryAgain')}
             </Button>
           </div>
         </Alert>
@@ -63,35 +66,48 @@ function SettingsContent({
 
       <SettingsTabs active={activeTab} onSelect={onSelect} />
 
-      <form id="settings-form" onSubmit={handleSubmit} noValidate className="mt-5">
-        <div
-          role="tabpanel"
-          id={`settings-panel-${activeTab}`}
-          aria-labelledby={`settings-tab-${activeTab}`}
-        >
-          {activeTab === 'customization' && <CustomizationTab />}
-          {activeTab === 'delivery' && <DeliveryPaymentTab />}
-          {activeTab === 'contact' && <ContactOpeningTab />}
+      {activeTab === 'domain' ? (
+        <div className="mt-5">
+          <div
+            role="tabpanel"
+            id={`settings-panel-${activeTab}`}
+            aria-labelledby={`settings-tab-${activeTab}`}
+          >
+            <DomainTab />
+          </div>
         </div>
+      ) : (
+        <form id="settings-form" onSubmit={handleSubmit} noValidate className="mt-5">
+          <div
+            role="tabpanel"
+            id={`settings-panel-${activeTab}`}
+            aria-labelledby={`settings-tab-${activeTab}`}
+          >
+            {activeTab === 'customization' && <CustomizationTab />}
+            {activeTab === 'delivery' && <DeliveryPaymentTab />}
+            {activeTab === 'contact' && <ContactOpeningTab />}
+          </div>
 
-        {formError && <Alert tone="error" className="mt-5">{formError}</Alert>}
+          {formError && <Alert tone="error" className="mt-5">{formError}</Alert>}
 
-        <div className="mt-5 flex flex-col items-center gap-1">
-          <Button type="submit" variant="admin" shape="rounded" loading={saving}>
-            <CheckIcon className="h-4 w-4" />
-            {saving ? 'Saving…' : 'Save settings'}
-          </Button>
-          <p className="text-center text-[0.68rem] leading-5 text-steel">
-            Changes take effect on the storefront immediately after saving.
-          </p>
-        </div>
-      </form>
+          <div className="mt-5 flex flex-col items-center gap-1">
+            <Button type="submit" variant="admin" shape="rounded" loading={saving}>
+              <CheckIcon className="h-4 w-4" />
+              {saving ? t('adminSaving') : t('adminSaveSettings')}
+            </Button>
+            <p className="text-center text-[0.68rem] leading-5 text-steel">
+              {t('adminSettingsSavedNote')}
+            </p>
+          </div>
+        </form>
+      )}
     </div>
   )
 }
 
 export function SettingsPage() {
-  useDocumentTitle('Store settings')
+  const { t } = useStoreLanguage()
+  useDocumentTitle(t('adminStoreSettings'))
   const { settings, store, storeId, loading, error, refresh } = useStoreSettingsContext()
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
@@ -111,11 +127,11 @@ export function SettingsPage() {
 
   if (error && !settings) {
     return (
-      <Alert tone="error" title="Store settings could not be loaded">
+      <Alert tone="error" title={t('adminSettingsLoadError')}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <span>{error}</span>
           <Button variant="admin-secondary" size="sm" shape="rounded" onClick={refresh}>
-            Try again
+            {t('adminTryAgain')}
           </Button>
         </div>
       </Alert>

@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { deletePagesDomain, verifyPagesDomainDetached } from '../../_lib/cloudflare'
 import type { Env } from '../../_lib/types'
 
 // MVP pricing: Free 0 DA, Starter 1000 DA, Pro 1900 DA per month.
@@ -184,6 +185,46 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
     if (Object.keys(update).length === 0) {
       return fail('VALIDATION_ERROR', 'No changes were supplied.', 400)
+    }
+
+    // Downgrade to Free must detach any custom domain before removing the DB
+    // mapping. If Cloudflare cleanup fails, the mapping is kept as
+    // cleanup_failed and the store plan is NOT downgraded.
+    if (update.plan === 'free') {
+      const { data: domain } = await admin
+        .from('store_domains')
+        .select('id, hostname, status')
+        .eq('store_id', storeId)
+        .maybeSingle()
+
+      if (domain?.hostname && domain.status !== 'cleanup_failed') {
+        try {
+          await deletePagesDomain(env, domain.hostname)
+          await verifyPagesDomainDetached(env, domain.hostname)
+          await admin.from('store_domains').delete().eq('id', domain.id)
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : 'Cloudflare request failed.'
+          await admin
+            .from('store_domains')
+            .update({
+              status: 'cleanup_failed',
+              last_error: detail,
+              cleanup_failed_at: new Date().toISOString(),
+            })
+            .eq('id', domain.id)
+          return fail(
+            'DOMAIN_CLEANUP_REQUIRED',
+            'The store was not downgraded because its custom domain could not be removed from Cloudflare. Retry domain cleanup, then downgrade again.',
+            502,
+          )
+        }
+      } else if (domain?.status === 'cleanup_failed') {
+        return fail(
+          'DOMAIN_CLEANUP_REQUIRED',
+          'Remove or retry cleanup for the store custom domain before downgrading to Free.',
+          409,
+        )
+      }
     }
 
     const { data: store, error } = await admin.from('stores')

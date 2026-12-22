@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   calculateSubtotal,
   getDeliveryOptions,
-  getPaymentOptions,
   getShippingFee,
 } from './delivery'
 import type { ShippingRate } from '../types/domain'
@@ -66,40 +65,6 @@ describe('getShippingFee', () => {
     expect(
       getShippingFee(settings, { ...rate, pickup_fee_dzd: null }, 'PICKUP'),
     ).toBeNull()
-  })
-})
-
-describe('getPaymentOptions', () => {
-  it('offers cash on delivery when enabled', () => {
-    const options = getPaymentOptions(settings, {
-      cod_enabled: true,
-      manual_payment_available: false,
-      payment_page_enabled: false,
-    })
-    expect(options.map((option) => option.method)).toEqual(['COD'])
-  })
-
-  it('offers manual payment only when checkout flags allow it', () => {
-    const options = getPaymentOptions(
-      { cash_on_delivery_enabled: false },
-      {
-        cod_enabled: false,
-        manual_payment_available: true,
-        payment_page_enabled: true,
-      },
-    )
-    expect(options.map((option) => option.method)).toEqual(['MANUAL'])
-
-    expect(
-      getPaymentOptions(
-        { cash_on_delivery_enabled: false },
-        {
-          cod_enabled: false,
-          manual_payment_available: false,
-          payment_page_enabled: true,
-        },
-      ),
-    ).toEqual([])
   })
 })
 

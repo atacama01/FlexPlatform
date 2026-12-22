@@ -24,6 +24,7 @@ import { formatDateTime, formatDzd } from '../../lib/format'
 import { supabase } from '../../lib/supabase'
 import { cn } from '../../lib/utils'
 import type { Order } from '../../types/domain'
+import { useStoreLanguage } from '../../context/StoreLanguageContext'
 
 interface OverviewData {
   newOrders: number
@@ -33,7 +34,6 @@ interface OverviewData {
   deliveredSales: number
   recentOrders: Order[]
   shippingConfigured: number
-  enabledPaymentMethods: number
 }
 
 async function loadOverview(storeId: string | null): Promise<OverviewData> {
@@ -45,7 +45,6 @@ async function loadOverview(storeId: string | null): Promise<OverviewData> {
     deliveredResult,
     recentResult,
     shippingResult,
-    paymentResult,
   ] = await Promise.all([
     supabase
       .from('orders')
@@ -75,11 +74,6 @@ async function loadOverview(storeId: string | null): Promise<OverviewData> {
       .from('shipping_rates')
       .select('wilaya_code, home_fee_dzd, pickup_fee_dzd')
       .eq('store_id', storeId ?? ''),
-    supabase
-      .from('payment_methods')
-      .select('id', { count: 'exact', head: true })
-      .eq('store_id', storeId ?? '')
-      .eq('is_enabled', true),
   ])
 
   const failure =
@@ -89,8 +83,7 @@ async function loadOverview(storeId: string | null): Promise<OverviewData> {
     lowStockResult.error ||
     deliveredResult.error ||
     recentResult.error ||
-    shippingResult.error ||
-    paymentResult.error
+    shippingResult.error
 
   if (failure) throw new Error(failure.message)
 
@@ -110,7 +103,6 @@ async function loadOverview(storeId: string | null): Promise<OverviewData> {
     ),
     recentOrders: (recentResult.data || []) as Order[],
     shippingConfigured,
-    enabledPaymentMethods: paymentResult.count || 0,
   }
 }
 
@@ -125,6 +117,7 @@ function ChecklistItem({
   description: string
   link: string
 }) {
+  const { t } = useStoreLanguage()
   return (
     <li className="flex items-start gap-3 py-3">
       <span
@@ -150,7 +143,7 @@ function ChecklistItem({
           to={link}
           className="shrink-0 text-xs font-semibold text-brand hover:underline"
         >
-          Fix
+          {t('adminFix')}
         </Link>
       )}
     </li>
@@ -158,6 +151,7 @@ function ChecklistItem({
 }
 
 export function OverviewPage() {
+  const { t } = useStoreLanguage()
   useDocumentTitle('Dashboard')
   const { settings, store, storeId, storeSlug, loading: settingsLoading, error: settingsError, refresh: refreshSettings } =
     useStoreSettingsContext()
@@ -169,11 +163,6 @@ export function OverviewPage() {
   const shippingEnabled = Boolean(
     settings?.home_delivery_enabled || settings?.pickup_point_enabled,
   )
-  const anyPaymentEnabled = Boolean(
-    data &&
-      (settings?.cash_on_delivery_enabled ||
-        (settings?.payment_page_enabled && data.enabledPaymentMethods > 0)),
-  )
   const profileComplete = Boolean(
     settings?.store_description.trim() && settings.contact_phone,
   )
@@ -181,9 +170,9 @@ export function OverviewPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Overview"
-        title={settings ? `Welcome to ${settings.store_name}` : 'Dashboard'}
-        description="A quick look at orders, stock, and the settings that keep checkout working."
+        eyebrow={t('adminOverview')}
+        title={settings ? t('adminWelcome', { name: settings.store_name }) : t('adminDashboard')}
+        description={t('adminOverviewDesc')}
         actions={
           <Button
             variant="admin-secondary"
@@ -196,24 +185,24 @@ export function OverviewPage() {
             loading={loading}
           >
             <RefreshIcon className="h-4 w-4" />
-            Refresh
+            {t('adminRefresh')}
           </Button>
         }
       />
 
       {error && (
-        <Alert tone="error" className="mt-5" title="Dashboard data could not be loaded">
+        <Alert tone="error" className="mt-5" title={t('adminDashboardLoadError')}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>{error}</span>
             <Button variant="admin-secondary" size="sm" shape="rounded" onClick={refresh}>
-              Try again
+              {t('adminTryAgain')}
             </Button>
           </div>
         </Alert>
       )}
 
       {settingsError && (
-        <Alert tone="warning" className="mt-5" title="Store settings could not be loaded">
+        <Alert tone="warning" className="mt-5" title={t('adminSettingsLoadError')}>
           {settingsError}
         </Alert>
       )}
@@ -228,16 +217,22 @@ export function OverviewPage() {
                 <SparklesIcon className="h-4 w-4" />
               </span>
               <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-brand">
-                Your plan
+                {t('adminYourPlan')}
               </p>
             </div>
             <h2 className="mt-3 font-display text-xl font-semibold text-navy">
-              {store ? `${store.plan === 'free' ? 'Free' : store.plan === 'starter' ? 'Starter' : 'Pro'} plan` : 'Grow your store'}
+              {store
+                ? t(store.plan === 'free' ? 'adminPlanFree' : store.plan === 'starter' ? 'adminPlanStarter' : 'adminPlanPro')
+                : t('adminGrowStore')}
             </h2>
             <p className="mt-1 text-sm leading-6 text-steel">
               {store
-                ? `${data?.activeProducts ?? 0}/${store.max_products} products and ${data?.totalOrders ?? 0} orders so far. Need more room, a custom identity, or no Flex badge?`
-                : 'Choose the plan and branding that fit your store.'}
+                ? t('adminPlanUsage', {
+                    products: data?.activeProducts ?? 0,
+                    maxProducts: store.max_products,
+                    orders: data?.totalOrders ?? 0,
+                  })
+                : t('adminChoosePlanBranding')}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -245,13 +240,13 @@ export function OverviewPage() {
               to="/admin/plan"
               className="inline-flex items-center gap-2 rounded-lg bg-brand-surface px-4 py-2 text-xs font-semibold text-brand-contrast transition-colors hover:bg-brand-surface-hover"
             >
-              <SparklesIcon className="h-4 w-4" /> View plans
+              <SparklesIcon className="h-4 w-4" /> {t('adminViewPlans')}
             </Link>
             <Link
               to="/admin/customization"
               className="inline-flex items-center gap-2 rounded-lg border border-edge bg-raised/80 px-4 py-2 text-xs font-semibold text-navy transition-colors hover:bg-raised"
             >
-              Customize store
+              {t('adminCustomizeStore')}
             </Link>
           </div>
         </div>
@@ -268,21 +263,21 @@ export function OverviewPage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Link to="/admin/orders?status=NEW" className="block">
               <StatCard
-                label="New orders"
+                label={t('adminNewOrders')}
                 value={data.newOrders}
-                hint={`${data.totalOrders} order${data.totalOrders === 1 ? '' : 's'} in total`}
+                hint={t(data.totalOrders === 1 ? 'adminOrdersInTotalOne' : 'adminOrdersInTotal', { count: data.totalOrders })}
                 icon={<ClipboardListIcon className="h-4 w-4" />}
                 className="h-full transition-shadow hover:shadow-md"
               />
             </Link>
             <Link to="/admin/products" className="block">
               <StatCard
-                label="Active products"
+                label={t('adminActiveProducts')}
                 value={data.activeProducts}
                 hint={
                   data.lowStock > 0
-                    ? `${data.lowStock} low on stock (5 or fewer)`
-                    : 'Stock levels look healthy'
+                    ? t('adminLowStock', { count: data.lowStock })
+                    : t('adminStockHealthy')
                 }
                 icon={<PackageIcon className="h-4 w-4" />}
                 className="h-full transition-shadow hover:shadow-md"
@@ -290,17 +285,17 @@ export function OverviewPage() {
             </Link>
             <Link to="/admin/shipping" className="block">
               <StatCard
-                label="Shipping configured"
+                label={t('adminShippingConfigured')}
                 value={`${data.shippingConfigured}/69`}
-                hint="Wilayas with at least one delivery fee"
+                hint={t('adminShippingConfiguredHint')}
                 icon={<TruckIcon className="h-4 w-4" />}
                 className="h-full transition-shadow hover:shadow-md"
               />
             </Link>
             <StatCard
-              label="Delivered sales"
+              label={t('adminDeliveredSales')}
               value={formatDzd(data.deliveredSales)}
-              hint="Total of orders marked delivered"
+              hint={t('adminDeliveredSalesHint')}
               icon={<CreditCardIcon className="h-4 w-4" />}
             />
           </div>
@@ -310,15 +305,15 @@ export function OverviewPage() {
               <div className="flex items-center justify-between gap-3 border-b border-edge px-5 py-4">
                 <div>
                   <h2 className="font-display text-lg font-semibold text-navy">
-                    Recent orders
+                    {t('adminRecentOrders')}
                   </h2>
-                  <p className="text-xs text-steel">The six latest submissions.</p>
+                  <p className="text-xs text-steel">{t('adminRecentOrdersHint')}</p>
                 </div>
                 <Link
                   to="/admin/orders"
                   className="text-xs font-semibold text-brand hover:underline"
                 >
-                  View all
+                  {t('adminViewAll')}
                 </Link>
               </div>
 
@@ -326,8 +321,8 @@ export function OverviewPage() {
                 <div className="p-5">
                   <EmptyState
                     icon={<ClipboardListIcon className="h-5 w-5" />}
-                    title="No orders yet"
-                    description="When a customer places an order, it will appear here."
+                    title={t('adminNoOrdersYet')}
+                    description={t('adminNoOrdersYetDesc')}
                     className="border-edge bg-frost/40 py-10"
                   />
                 </div>
@@ -372,10 +367,10 @@ export function OverviewPage() {
             <section className="admin-panel rounded-xl border border-edge bg-paper shadow-sm">
               <div className="border-b border-edge px-5 py-4">
                 <h2 className="font-display text-lg font-semibold text-navy">
-                  Store readiness
+                  {t('adminStoreReadiness')}
                 </h2>
                 <p className="text-xs text-steel">
-                  Checkout stays blocked until these are configured.
+                  {t('adminStoreReadinessHint')}
                 </p>
               </div>
               {settingsLoading || !settings ? (
@@ -388,38 +383,38 @@ export function OverviewPage() {
                 <ul className="divide-y divide-edge/60 px-5">
                   <ChecklistItem
                     done={data.activeProducts > 0}
-                    title="Add a product"
-                    description="At least one active product is needed for ordering."
+                    title={t('adminAddProductTask')}
+                    description={t('adminAddProductTaskHint')}
                     link="/admin/products/new"
                   />
                   <ChecklistItem
                     done={data.shippingConfigured > 0}
-                    title="Set delivery fees"
-                    description={`${data.shippingConfigured} of 69 wilayas have a fee. Only configured wilayas can be ordered to.`}
+                    title={t('adminSetDeliveryFees')}
+                    description={t('adminWilayaCoverageHint', { count: data.shippingConfigured })}
                     link="/admin/shipping"
                   />
                   <ChecklistItem
                     done={shippingEnabled}
-                    title="Enable a delivery method"
-                    description="Home delivery or pickup must be switched on."
+                    title={t('adminEnableDeliveryMethod')}
+                    description={t('adminEnableDeliveryMethodHint')}
                     link="/admin/settings"
                   />
                   <ChecklistItem
-                    done={anyPaymentEnabled}
-                    title="Enable a payment option"
-                    description="Cash on delivery, or manual payment with at least one published method."
-                    link="/admin/payments"
+                    done
+                    title={t('adminCodReady')}
+                    description={t('adminCodReadyHint')}
+                    link="/admin/settings?tab=delivery"
                   />
                   <ChecklistItem
                     done={profileComplete}
-                    title="Complete store details"
-                    description="A description and contact phone help customers trust the shop."
+                    title={t('adminCompleteStoreDetails')}
+                    description={t('adminCompleteStoreDetailsHint')}
                     link="/admin/settings"
                   />
                   <ChecklistItem
                     done={settings.is_open}
-                    title="Open the store"
-                    description="Ordering is disabled while the store is closed."
+                    title={t('adminOpenStore')}
+                    description={t('adminOpenStoreHint')}
                     link="/admin/settings"
                   />
                 </ul>
@@ -430,7 +425,7 @@ export function OverviewPage() {
                   className="inline-flex items-center gap-2 text-xs font-semibold text-brand hover:underline"
                 >
                   <StoreIcon className="h-4 w-4" />
-                  Open the storefront
+                  {t('adminOpenStorefront')}
                 </Link>
               </div>
             </section>

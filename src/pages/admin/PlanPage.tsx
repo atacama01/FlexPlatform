@@ -12,6 +12,7 @@ import { fetchStoreUsage } from '../../lib/limits'
 import { getPlan, PLANS } from '../../lib/plans'
 import { buildUpgradeMessage, mailtoUpgradeUrl, whatsappUpgradeUrl } from '../../lib/upgrade'
 import { cn } from '../../lib/utils'
+import { useStoreLanguage } from '../../context/StoreLanguageContext'
 
 function UsageRow({ label, used, limit }: { label: string; used: number; limit: number }) {
   const pct = Math.min(100, Math.round((used / Math.max(limit, 1)) * 100))
@@ -36,7 +37,8 @@ function UsageRow({ label, used, limit }: { label: string; used: number; limit: 
 }
 
 export function PlanPage() {
-  useDocumentTitle('Plan & upgrade')
+  const { t } = useStoreLanguage()
+  useDocumentTitle(t('adminPlan'))
   const { store, storeId, settings } = useStoreSettingsContext()
   const { data: usage, loading, error, refresh } = useAsyncData(
     () => (storeId ? fetchStoreUsage(storeId) : Promise.resolve(null)),
@@ -44,27 +46,27 @@ export function PlanPage() {
   )
 
   const currentPlan = getPlan(store?.plan ?? 'free')
-  const storeName = settings?.store_name || store?.name || 'Your store'
+  const storeName = settings?.store_name || store?.name || t('adminYourStore')
   const storeSlug = store?.slug || ''
 
   return (
     <div>
       <PageHeader
-        eyebrow="Plan"
-        title="Plan & upgrade"
-        description="See your current limits and request a manual upgrade when your store grows."
+        eyebrow={t('adminPlanLabel')}
+        title={t('adminPlan')}
+        description={t('adminPlanPageDesc')}
         actions={
           <Link to="/admin/settings" className={buttonStyles({ variant: 'admin-secondary', shape: 'rounded', size: 'sm' })}>
-            Customize store
+            {t('adminCustomizeStore')}
           </Link>
         }
       />
 
       {error && (
-        <Alert tone="error" className="mt-5" title="Usage could not be loaded">
+        <Alert tone="error" className="mt-5" title={t('adminUsageCouldNotLoad')}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>{error}</span>
-            <Button variant="admin-secondary" size="sm" shape="rounded" onClick={refresh}>Try again</Button>
+            <Button variant="admin-secondary" size="sm" shape="rounded" onClick={refresh}>{t('adminTryAgain')}</Button>
           </div>
         </Alert>
       )}
@@ -73,7 +75,7 @@ export function PlanPage() {
         <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-steel">Current plan</p>
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-steel">{t('adminCurrentPlan')}</p>
               <div className="mt-2 flex items-center gap-2">
                 <h2 className="font-display text-2xl font-semibold text-navy">{currentPlan.name}</h2>
                 <Badge tone={currentPlan.key === 'pro' ? 'brand' : currentPlan.key === 'starter' ? 'info' : 'neutral'}>
@@ -81,12 +83,12 @@ export function PlanPage() {
                 </Badge>
               </div>
               <p className="mt-2 text-sm leading-6 text-steel">
-                Limits are applied automatically. When you reach a limit, creating more items is blocked until you upgrade.
+                {t('adminPlanLimitsApplied')}
               </p>
             </div>
             <div className="rounded-xl border border-brand/15 bg-brand/5 px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-brand">Manual upgrade</p>
-              <p className="mt-1 text-xs leading-5 text-steel">Pay by CCP / Baridimob / bank transfer, then Flex Store activates your plan.</p>
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-brand">{t('adminManualUpgrade')}</p>
+              <p className="mt-1 text-xs leading-5 text-steel">{t('adminManualUpgradeHint')}</p>
             </div>
           </div>
 
@@ -100,28 +102,29 @@ export function PlanPage() {
               </>
             ) : (
               <>
-                <UsageRow label="Active products" used={usage.activeProducts} limit={store.max_products} />
-                <UsageRow label="Orders this month" used={usage.ordersThisMonth} limit={store.max_orders_per_month} />
-                <UsageRow label="Images" used={usage.images} limit={store.max_images} />
-                <UsageRow label="Categories" used={usage.categories} limit={store.max_categories} />
+                <UsageRow label={t('adminActiveProducts')} used={usage.activeProducts} limit={store.max_products} />
+                <UsageRow label={t('adminOrdersThisMonth')} used={usage.ordersThisMonth} limit={store.max_orders_per_month} />
+                <UsageRow label={t('adminImages')} used={usage.images} limit={store.max_images} />
+                <UsageRow label={t('adminCategories')} used={usage.categories} limit={store.max_categories} />
               </>
             )}
           </div>
 
           <div className="mt-5 rounded-lg bg-frost/35 px-4 py-3 text-xs leading-5 text-steel">
-            <p><span className="font-semibold text-navy">Store:</span> {storeName} <span className="text-steel/70">(/s/{storeSlug})</span></p>
-            <p className="mt-1">Need a higher limit now? Request an upgrade and we’ll confirm after payment.</p>
+            <p><span className="font-semibold text-navy">{t('adminStoreLabel')}</span> {storeName} <span className="text-steel/70">(/s/{storeSlug})</span></p>
+            <p className="mt-1">{t('adminUpgradeRequestHint')}</p>
           </div>
         </section>
 
         <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
           <div className="flex items-center gap-2">
             <SparklesIcon className="h-4 w-4 text-brand" />
-            <h2 className="font-display text-lg font-semibold text-navy">Available plans</h2>
+            <h2 className="font-display text-lg font-semibold text-navy">{t('adminAvailablePlans')}</h2>
           </div>
           <div className="mt-4 space-y-3">
             {PLANS.map((plan) => {
               const current = plan.key === currentPlan.key
+              const planLabelKey = plan.key === 'free' ? 'adminPlanFree' : plan.key === 'starter' ? 'adminPlanStarter' : 'adminPlanPro'
               const message = buildUpgradeMessage({
                 storeName,
                 storeSlug,
@@ -133,10 +136,12 @@ export function PlanPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="font-semibold text-navy">{plan.name}</p>
-                        {current && <Badge tone="brand">Current</Badge>}
+                        <p className="font-semibold text-navy">{t(planLabelKey)}</p>
+                        {current && <Badge tone="brand">{t('adminCurrent')}</Badge>}
                       </div>
-                      <p className="mt-1 text-sm font-semibold text-brand">{plan.priceLabel}</p>
+                      <p className="mt-1 text-sm font-semibold text-brand">
+                        {plan.priceDzd.toLocaleString('en-US')} {t('adminDzdPerMonth')}
+                      </p>
                     </div>
                     {!current && plan.key !== 'free' && (
                       <div className="flex flex-wrap gap-2">
@@ -146,24 +151,25 @@ export function PlanPage() {
                           rel="noreferrer"
                           className={buttonStyles({ variant: 'admin', shape: 'rounded', size: 'sm' })}
                         >
-                          <ExternalLinkIcon className="h-4 w-4" /> WhatsApp
+                          <ExternalLinkIcon className="h-4 w-4" /> {t('adminWhatsApp')}
                         </a>
                         <a
                           href={mailtoUpgradeUrl(message)}
                           className={buttonStyles({ variant: 'admin-secondary', shape: 'rounded', size: 'sm' })}
                         >
-                          <MailIcon className="h-4 w-4" /> Email
+                          <MailIcon className="h-4 w-4" /> {t('adminEmail')}
                         </a>
                       </div>
                     )}
                   </div>
                   <ul className="mt-3 grid gap-1.5 text-xs text-steel sm:grid-cols-2">
-                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{plan.maxProducts} active products</li>
-                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{plan.maxOrdersPerMonth} orders / month</li>
-                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{plan.maxImages} images</li>
-                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{plan.maxCategories} categories</li>
-                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{plan.customerEmails ? 'Customer confirmation emails' : 'No customer confirmation emails'}</li>
-                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{plan.showBranding ? 'Powered by Flex Store badge' : 'Remove Flex Store badge'}</li>
+                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{t('adminProductsPerPlan', { count: plan.maxProducts })}</li>
+                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{t('adminOrdersPerMonth', { count: plan.maxOrdersPerMonth })}</li>
+                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{t('adminImagesLimit', { count: plan.maxImages })}</li>
+                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{t('adminCategoriesLimit', { count: plan.maxCategories })}</li>
+                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{plan.customerEmails ? t('adminCustomerEmails') : t('adminNoCustomerEmails')}</li>
+                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{plan.customDomain ? t('adminCustomDomainFeature') : t('adminNoCustomDomain')}</li>
+                    <li className="flex items-center gap-2"><CheckCircleIcon className="h-3.5 w-3.5 text-success" />{plan.showBranding ? t('adminBrandingShown') : t('adminBrandingRemoved')}</li>
                   </ul>
                 </div>
               )
@@ -171,7 +177,7 @@ export function PlanPage() {
           </div>
           <p className="mt-4 text-[0.7rem] leading-5 text-steel">
             <CreditCardIcon className="mr-1 inline h-3.5 w-3.5" />
-            Upgrades are activated manually by Flex Store after payment confirmation. Limits/prices shown here are the source of truth.
+            {t('adminPlanFooterNote')}
           </p>
         </section>
       </div>

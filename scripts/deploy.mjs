@@ -4,7 +4,8 @@
  * Prerequisites (all local and gitignored):
  *   - .env.production  -> VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_SITE_URL
  *   - .dev.vars.production -> SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SITE_URL,
- *                             IP_HASH_SALT, and optional Resend settings
+ *                             IP_HASH_SALT, optional Resend settings, and
+ *                             optional Cloudflare custom-domain settings
  *   - Cloudflare auth: npx wrangler login
  *
  * Usage:

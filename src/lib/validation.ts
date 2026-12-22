@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { DeliveryMethod, PaymentMethod } from '../types/domain'
+import type { DeliveryMethod } from '../types/domain'
 
 export function normalizePhone(value: string): string {
   let digits = value.replace(/[^\d+]/g, '')
@@ -24,7 +24,7 @@ export interface CheckoutFormValues {
   email: string
   notes: string
   deliveryMethod: DeliveryMethod | ''
-  paymentMethod: PaymentMethod | ''
+  paymentMethod: 'COD'
 }
 
 export const emptyCheckoutForm: CheckoutFormValues = {
@@ -36,7 +36,7 @@ export const emptyCheckoutForm: CheckoutFormValues = {
   email: '',
   notes: '',
   deliveryMethod: '',
-  paymentMethod: '',
+  paymentMethod: 'COD',
 }
 
 const checkoutSchema = z.object({
@@ -79,9 +79,7 @@ const checkoutSchema = z.object({
   deliveryMethod: z.enum(['HOME', 'PICKUP'], {
     message: 'Choose a delivery method.',
   }),
-  paymentMethod: z.enum(['COD', 'MANUAL'], {
-    message: 'Choose a payment method.',
-  }),
+  paymentMethod: z.literal('COD'),
 })
 
 export type CheckoutFieldErrors = Partial<
@@ -115,18 +113,30 @@ export const adminEmailSchema = z
     'Enter a valid email address.',
   )
 
+interface NonNegativeIntegerMessages {
+  wholeNumber?: (field: string) => string
+  tooLarge?: (field: string) => string
+}
+
 export function parseNonNegativeInteger(
   value: string,
   fieldLabel: string,
+  messages: NonNegativeIntegerMessages = {},
 ): { value: number | null; error: string | null } {
   const trimmed = value.trim()
   if (trimmed === '') return { value: null, error: null }
   if (!/^\d+$/.test(trimmed)) {
-    return { value: null, error: `${fieldLabel} must be a whole number.` }
+    return {
+      value: null,
+      error: messages.wholeNumber?.(fieldLabel) ?? `${fieldLabel} must be a whole number.`,
+    }
   }
   const parsed = Number(trimmed)
   if (!Number.isSafeInteger(parsed)) {
-    return { value: null, error: `${fieldLabel} is too large.` }
+    return {
+      value: null,
+      error: messages.tooLarge?.(fieldLabel) ?? `${fieldLabel} is too large.`,
+    }
   }
   return { value: parsed, error: null }
 }

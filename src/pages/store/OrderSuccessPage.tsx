@@ -1,12 +1,10 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Alert } from '../../components/ui/Alert'
 import { Button, buttonStyles } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import {
   CheckCircleIcon,
   CopyIcon,
-  CreditCardIcon,
   MapPinIcon,
   ShoppingBagIcon,
   TruckIcon,
@@ -68,11 +66,6 @@ export function OrderSuccessPage() {
     )
   }
 
-  const manualPaymentLink =
-    order.paymentMethod === 'MANUAL' && settings?.payment_page_enabled
-      ? `/pay/${settings.payment_slug}`
-      : null
-
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       <div className="text-center">
@@ -91,29 +84,6 @@ export function OrderSuccessPage() {
           {t('ifConfirming')}
         </p>
       </div>
-
-      {order.paymentMethod === 'MANUAL' && (
-        <Alert
-          tone={manualPaymentLink ? 'info' : 'warning'}
-          className="mt-8"
-          title={t('manualPaymentSelected')}
-        >
-          <p>
-            {manualPaymentLink
-              ? t('completeTransfer')
-              : t('storeWillSharePayment')}
-          </p>
-          {manualPaymentLink && (
-            <Link
-              to={manualPaymentLink}
-              className="mt-2 inline-flex items-center gap-1.5 font-semibold underline underline-offset-2"
-            >
-              <CreditCardIcon className="h-4 w-4" />
-              {t('viewPaymentDetails')}
-            </Link>
-          )}
-        </Alert>
-      )}
 
       <div className="surface mt-8 overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-edge p-5 sm:p-6">

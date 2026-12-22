@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import {
   BrowserRouter,
+  Outlet,
   Route,
   Routes,
   useLocation,
@@ -9,6 +10,8 @@ import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
 import { Spinner } from './components/ui/Spinner'
 import { StoreLayout } from './layouts/StoreLayout'
+import { StoreLanguageProvider } from './context/StoreLanguageContext'
+import { isCustomStoreHost, platformOrigin } from './lib/customDomain'
 import { isSupabaseConfigured } from './lib/supabase'
 import { SetupPage } from './pages/SetupPage'
 import { CartPage } from './pages/store/CartPage'
@@ -16,7 +19,6 @@ import { CheckoutPage } from './pages/store/CheckoutPage'
 import { HomePage } from './pages/store/HomePage'
 import { NotFoundPage } from './pages/store/NotFoundPage'
 import { OrderSuccessPage } from './pages/store/OrderSuccessPage'
-import { PaymentPage } from './pages/store/PaymentPage'
 import { ProductPage } from './pages/store/ProductPage'
 
 // Storefront stays in the initial bundle. Seller dashboard code (including
@@ -41,9 +43,6 @@ const OrdersPage = lazy(() =>
 )
 const OverviewPage = lazy(() =>
   import('./pages/admin/OverviewPage').then((m) => ({ default: m.OverviewPage })),
-)
-const PaymentsPage = lazy(() =>
-  import('./pages/admin/PaymentsPage').then((m) => ({ default: m.PaymentsPage })),
 )
 const PlanPage = lazy(() =>
   import('./pages/admin/PlanPage').then((m) => ({ default: m.PlanPage })),
@@ -73,6 +72,20 @@ function ScrollToTop() {
   return null
 }
 
+function AdminDomainGate() {
+  const { pathname, search } = useLocation()
+  const customHost = isCustomStoreHost()
+  const origin = platformOrigin()
+
+  useEffect(() => {
+    if (!customHost || !origin) return
+    window.location.replace(`${origin}${pathname}${search}`)
+  }, [customHost, origin, pathname, search])
+
+  if (customHost) return <AdminFallback />
+  return <Outlet />
+}
+
 function AdminFallback() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-ice text-navy">
@@ -92,6 +105,34 @@ export default function App() {
           <ScrollToTop />
           <Suspense fallback={<AdminFallback />}>
             <Routes>
+              {/* Seller dashboard always stays on the original platform domain. */}
+              <Route
+                path="/admin/*"
+                element={
+                  <StoreLanguageProvider>
+                    <AdminDomainGate />
+                  </StoreLanguageProvider>
+                }
+              >
+                <Route path="login" element={<LoginPage />} />
+                <Route element={<SellerRoute />}>
+                  <Route element={<AdminLayout />}>
+                    <Route index element={<OverviewPage />} />
+                    <Route path="orders" element={<OrdersPage />} />
+                    <Route path="orders/:orderId" element={<OrderDetailPage />} />
+                    <Route path="products" element={<ProductsPage />} />
+                    <Route path="products/new" element={<ProductEditorPage />} />
+                    <Route path="products/:productId" element={<ProductEditorPage />} />
+                    <Route path="categories" element={<CategoriesPage />} />
+                    <Route path="customization" element={<CustomizationPage />} />
+                    <Route path="shipping" element={<ShippingPage />} />
+                    <Route path="plan" element={<PlanPage />} />
+                    <Route path="settings" element={<SettingsPage />} />
+                    <Route path="platform" element={<PlatformPage />} />
+                  </Route>
+                </Route>
+              </Route>
+
               {/* Per-seller storefronts. */}
               <Route path="/s/:storeSlug" element={<StoreLayout />}>
                 <Route index element={<HomePage />} />
@@ -99,7 +140,6 @@ export default function App() {
                 <Route path="cart" element={<CartPage />} />
                 <Route path="checkout" element={<CheckoutPage />} />
                 <Route path="order-success" element={<OrderSuccessPage />} />
-                <Route path="pay/:slug" element={<PaymentPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
 
@@ -110,27 +150,7 @@ export default function App() {
                 <Route path="cart" element={<CartPage />} />
                 <Route path="checkout" element={<CheckoutPage />} />
                 <Route path="order-success" element={<OrderSuccessPage />} />
-                <Route path="pay/:slug" element={<PaymentPage />} />
                 <Route path="*" element={<NotFoundPage />} />
-              </Route>
-
-              <Route path="/admin/login" element={<LoginPage />} />
-              <Route path="/admin" element={<SellerRoute />}>
-                <Route element={<AdminLayout />}>
-                  <Route index element={<OverviewPage />} />
-                  <Route path="orders" element={<OrdersPage />} />
-                  <Route path="orders/:orderId" element={<OrderDetailPage />} />
-                  <Route path="products" element={<ProductsPage />} />
-                  <Route path="products/new" element={<ProductEditorPage />} />
-                  <Route path="products/:productId" element={<ProductEditorPage />} />
-                  <Route path="categories" element={<CategoriesPage />} />
-                  <Route path="customization" element={<CustomizationPage />} />
-                  <Route path="shipping" element={<ShippingPage />} />
-                  <Route path="payments" element={<PaymentsPage />} />
-                  <Route path="plan" element={<PlanPage />} />
-                  <Route path="settings" element={<SettingsPage />} />
-                  <Route path="platform" element={<PlatformPage />} />
-                </Route>
               </Route>
             </Routes>
           </Suspense>
