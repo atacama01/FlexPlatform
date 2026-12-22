@@ -12,22 +12,23 @@ import {
 } from '../context/StoreSettingsContext'
 import { CartProvider } from '../context/CartContext'
 import { StoreLanguageProvider, useStoreLanguage } from '../context/StoreLanguageContext'
+import { useStoreFont } from '../hooks/useApplyStoreFont'
 import { useApplyStoreTheme } from '../hooks/useApplyStoreTheme'
 import { normalizeMascotPack } from '../lib/mascot'
-import { cn } from '../lib/utils'
 
 function StoreLayoutContent() {
   const { settings, store, error, refresh } = useStoreSettingsContext()
-  const { t, isArabic } = useStoreLanguage()
+  const { t, isArabic, language } = useStoreLanguage()
   const location = useLocation()
   const isProductPage = /\/product\//.test(location.pathname)
   const themeVars = useApplyStoreTheme(store)
+  const { cssVars: fontVars } = useStoreFont(store, language)
 
   return (
     <div
       id="storefront-root"
-      style={themeVars as CSSProperties}
-      className={cn('flex min-h-screen flex-col bg-ice text-navy', isArabic && 'font-[var(--font-arabic)]')}
+      style={{ ...themeVars, ...fontVars } as CSSProperties}
+      className="flex min-h-screen flex-col bg-ice text-navy"
       dir={isArabic ? 'rtl' : 'ltr'}
     >
       <StoreHeader />

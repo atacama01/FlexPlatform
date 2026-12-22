@@ -9,6 +9,12 @@ import {
   XIcon,
 } from '../../../components/ui/icons'
 import { MASCOT_PACKS } from '../../../lib/mascot'
+import { useFontStylesheet } from '../../../hooks/useApplyStoreFont'
+import {
+  normalizeStoreFont,
+  STORE_FONT_FAMILIES,
+  storeFontLinkHref,
+} from '../../../lib/storeFonts'
 import {
   DEFAULT_STORE_THEME,
   isHexColor,
@@ -28,7 +34,7 @@ function mascotPreview(pack: string): string | undefined {
 }
 
 export function CustomizationTab() {
-  const { t } = useStoreLanguage()
+  const { t, isArabic } = useStoreLanguage()
   const {
     form,
     setField,
@@ -37,6 +43,9 @@ export function CustomizationTab() {
     logoInputRef,
     handleLogoFile,
   } = useSettingsForm()
+
+  const selectedFont = normalizeStoreFont(form.fontFamily)
+  useFontStylesheet(storeFontLinkHref(selectedFont))
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-2">
@@ -250,6 +259,52 @@ export function CustomizationTab() {
               </p>
             </div>
           )}
+        </div>
+      </section>
+
+      <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm lg:col-span-2">
+        <div className="flex items-center gap-2">
+          <SparklesIcon className="h-4 w-4 text-steel" />
+          <div>
+            <h2 className="font-display text-lg font-semibold text-navy">
+              {t('adminStoreFont')}
+            </h2>
+            <p className="mt-0.5 text-xs text-steel">
+              {t('adminStoreFontHint')}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {STORE_FONT_FAMILIES.map((preset) => {
+            const isSelected = selectedFont === preset.id
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setField('fontFamily', preset.id)}
+                className={cn(
+                  'admin-mascot-card flex flex-col items-start gap-2 rounded-lg border p-3 text-start transition',
+                  isSelected
+                    ? 'admin-mascot-selected border-brand bg-brand/10 text-brand'
+                    : 'border-edge bg-frost/20 text-steel hover:border-brand/40',
+                )}
+              >
+                <span className="text-[0.78rem] font-semibold leading-snug">
+                  {t(preset.labelKey)}
+                </span>
+                <span
+                  dir={isArabic ? 'rtl' : 'ltr'}
+                  className="text-xl leading-tight text-navy"
+                  style={{ fontFamily: isArabic ? preset.arabic : preset.enBody }}
+                >
+                  {isArabic ? 'أأ بج د' : 'Aa Bb Cc'}
+                </span>
+                <span className="text-[0.65rem] text-steel">{t('adminFontPreview')}</span>
+              </button>
+            )
+          })}
         </div>
       </section>
     </div>

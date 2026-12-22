@@ -86,6 +86,7 @@ export interface Store {
   theme_accent_color: string
   mascot_enabled: boolean
   mascot_pack: string
+  font_family: string
   custom_domain?: string | null
 }
 

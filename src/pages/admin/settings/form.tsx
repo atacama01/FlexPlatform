@@ -10,6 +10,7 @@ import { useStoreSettingsContext } from '../../../context/StoreSettingsContext'
 import { useToast } from '../../../context/ToastContext'
 import { databaseErrorMessage, errorMessage } from '../../../lib/errors'
 import { normalizeMascotPack } from '../../../lib/mascot'
+import { normalizeStoreFont } from '../../../lib/storeFonts'
 import { supabase } from '../../../lib/supabase'
 import { deleteUnreferencedImages, uploadStoreImage } from '../../../lib/storage'
 import {
@@ -39,6 +40,7 @@ export interface SettingsFormState {
   themeAccentColor: string
   mascotEnabled: boolean
   mascotPack: string
+  fontFamily: string
 }
 
 export function formFromSettings(
@@ -62,6 +64,7 @@ export function formFromSettings(
     themeAccentColor: normalizeHexColor(store?.theme_accent_color, DEFAULT_STORE_THEME.accent),
     mascotEnabled: store?.mascot_enabled !== false,
     mascotPack: normalizeMascotPack(store?.mascot_pack),
+    fontFamily: normalizeStoreFont(store?.font_family),
   }
 }
 
@@ -224,6 +227,7 @@ export function SettingsFormProvider({
           accent_color: themePrimaryColor,
           mascot_enabled: form.mascotEnabled,
           mascot_pack: normalizeMascotPack(form.mascotPack),
+          font_family: normalizeStoreFont(form.fontFamily),
         })
         .eq('id', storeId),
     ])

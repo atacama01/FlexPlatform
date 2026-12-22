@@ -45,7 +45,7 @@ const navigation = [
 ]
 
 function AdminLayoutContent() {
-  const { settings, store, storeSlug } = useStoreSettingsContext()
+  const { settings, store, storeId, storeSlug } = useStoreSettingsContext()
   const { isArabic, t } = useStoreLanguage()
   // The dashboard uses the same seller palette as the storefront, adapted to
   // the active light/dark theme, so upgrade/branding surfaces stay readable.
@@ -112,7 +112,7 @@ function AdminLayoutContent() {
         <div className="admin-grid" />
       </div>
       <div className="admin-shell-content flex min-h-screen w-full">
-        <aside className="admin-chrome sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-edge bg-paper backdrop-blur-xl lg:flex">
+        <aside className="admin-chrome sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-x-hidden border-e border-edge bg-paper backdrop-blur-xl lg:flex">
           <div className="flex h-16 items-center gap-2.5 border-b border-edge px-5">
             <StoreLogo name={storeName} logoUrl={settings?.logo_url} size="sm" fallback="platform" />
             <div className="min-w-0">
@@ -131,22 +131,22 @@ function AdminLayoutContent() {
           </nav>
 
           <div className="border-t border-edge p-3">
-            <div className="mb-2 flex items-center justify-between gap-2 rounded-lg px-1">
-              <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-steel">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-lg px-1">
+              <span className="min-w-0 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-steel">
                 {t('adminAppearance')}
               </span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                 <Link
                   to="/admin/plan"
-                  className="admin-upgrade-chip inline-flex h-8 items-center gap-1.5 rounded-full border border-brand/20 bg-brand/5 px-2.5 text-[0.68rem] font-semibold text-brand transition-colors hover:bg-brand/10"
+                  className="admin-upgrade-chip inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-brand/20 bg-brand/5 px-2.5 text-[0.68rem] font-semibold text-brand transition-colors hover:bg-brand/10"
                   aria-label={t('adminPlan')}
                   title={t('adminPlan')}
                 >
-                  <SparklesIcon className="h-3.5 w-3.5" />
+                  <SparklesIcon className="h-3.5 w-3.5 shrink-0" />
                   {t('adminUpgrade')}
                 </Link>
-                <LanguageToggle className="h-8" />
-                <ThemeToggle className="h-8 w-8" />
+                <LanguageToggle className="h-8 shrink-0 whitespace-nowrap" />
+                <ThemeToggle className="h-8 w-8 shrink-0" />
               </div>
             </div>
             <Link
@@ -213,9 +213,15 @@ function AdminLayoutContent() {
           </header>
 
           <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-            <AdminReveal key={location.pathname}>
-              <Outlet />
-            </AdminReveal>
+            {storeId ? (
+              <AdminReveal key={location.pathname}>
+                <Outlet />
+              </AdminReveal>
+            ) : (
+              <div className="flex min-h-[40vh] items-center justify-center text-sm text-steel">
+                {t('adminCheckingSession')}
+              </div>
+            )}
           </main>
         </div>
       </div>
@@ -255,13 +261,13 @@ function AdminLayoutContent() {
               </p>
               <p className="truncate text-[0.68rem] text-steel">{user?.email}</p>
               <div className="mt-3 flex flex-col gap-2">
-                <div className="mb-1 flex items-center justify-between gap-2 rounded-lg bg-frost/30 px-2 py-1.5">
-                  <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-steel">
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 rounded-lg bg-frost/30 px-2 py-1.5">
+                  <span className="min-w-0 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-steel">
                     {t('adminAppearance')}
                   </span>
-                  <div className="flex items-center gap-1.5">
-                    <LanguageToggle className="h-8" />
-                    <ThemeToggle className="h-8 w-8" />
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <LanguageToggle className="h-8 shrink-0 whitespace-nowrap" />
+                    <ThemeToggle className="h-8 w-8 shrink-0" />
                   </div>
                 </div>
                 <Link

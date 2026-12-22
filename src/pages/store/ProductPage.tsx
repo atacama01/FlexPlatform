@@ -326,8 +326,8 @@ export function ProductPage() {
                 <div className="mt-5 flex flex-wrap items-center gap-4 sm:gap-6">
                   <div className="flex items-end gap-3">
                     {typeof product.old_price_dzd === 'number' && product.old_price_dzd > product.price_dzd && !selectedTier && (
-                      <p className="font-display text-xl font-semibold tracking-tight text-steel/70 sm:text-2xl">
-                        <Money value={product.old_price_dzd} className="line-through decoration-danger/60 decoration-2" />
+                      <p className="font-display text-2xl font-semibold tracking-tight text-steel sm:text-[1.7rem]">
+                        <Money value={product.old_price_dzd} className="line-through decoration-danger decoration-2" />
                       </p>
                     )}
                     <p className="font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl dark:text-white"><Money value={selectedTier ? selectedTier.total_dzd : product.price_dzd} /></p>
@@ -533,8 +533,8 @@ export function ProductPage() {
               <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-navy sm:text-4xl">{product.name}</h2>
               <div className="mt-4 flex flex-wrap items-end gap-x-3 gap-y-1">
                 {typeof product.old_price_dzd === 'number' && product.old_price_dzd > product.price_dzd && !selectedTier && (
-                  <p className="font-display text-xl font-semibold tracking-tight text-steel/70 sm:text-2xl">
-                    <Money value={product.old_price_dzd} className="line-through decoration-danger/60 decoration-2" />
+                  <p className="font-display text-2xl font-semibold tracking-tight text-steel sm:text-[1.7rem]">
+                    <Money value={product.old_price_dzd} className="line-through decoration-danger decoration-2" />
                   </p>
                 )}
                 <p className="font-display text-3xl font-semibold tracking-tight text-navy"><Money value={selectedTier ? selectedTier.total_dzd : product.price_dzd} /></p>

@@ -10,7 +10,7 @@ export function LanguageToggle({ className }: { className?: string }) {
       type="button"
       onClick={toggleLanguage}
       className={cn(
-        'inline-flex h-10 items-center rounded-full border border-edge bg-paper px-3 text-xs font-semibold text-navy transition-colors hover:border-brand/30 hover:bg-frost/40',
+        'inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-edge bg-paper px-3 text-xs font-semibold text-navy transition-colors hover:border-brand/30 hover:bg-frost/40',
         className,
       )}
       aria-label={label}

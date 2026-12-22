@@ -125,6 +125,15 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Storefront typography follows the seller's chosen EN/AR font pairing. */
+  #storefront-root {
+    font-family: var(--font-sans);
+  }
+
+  html[lang='ar'] #storefront-root {
+    font-family: var(--font-arabic);
+  }
+
   /* Arabic readability: avoid forced Latin letter-spacing and use Arabic font for display headings. */
   html[lang='ar'] body {
     font-family: var(--font-arabic);

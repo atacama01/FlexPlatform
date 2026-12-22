@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useStoreLanguage } from '../../context/StoreLanguageContext'
 import { useStorePath } from '../../context/StoreSettingsContext'
+import { cn } from '../../lib/utils'
 import { Money } from '../ui/LtrText'
 import type { Product } from '../../types/domain'
 import { ImageIcon } from '../ui/icons'
@@ -59,26 +60,25 @@ export function ProductCard({
             </p>
           )}
           <div className="mt-1 flex items-start justify-between gap-3">
-            <h3 className="font-display text-[1.05rem] font-semibold leading-snug text-navy group-hover:text-brand">
+            <h3 className="min-w-0 font-display text-[1.05rem] font-semibold leading-snug text-navy group-hover:text-brand">
               {product.name}
             </h3>
             <div className="shrink-0 text-end">
-              {hasDiscount ? (
-                <>
-                  <p className="text-[11px] text-steel/75">
-                    <del className="line-through decoration-danger/60 decoration-2">
-                      <Money value={product.old_price_dzd} />
-                    </del>
-                  </p>
-                  <p className="text-sm font-semibold text-brand">
-                    <Money value={product.price_dzd} />
-                  </p>
-                </>
-              ) : (
-                <p className="text-sm font-semibold text-navy">
-                  <Money value={product.price_dzd} />
+              {hasDiscount && (
+                <p className="text-[0.8rem] font-semibold text-steel">
+                  <del className="line-through decoration-danger decoration-2">
+                    <Money value={product.old_price_dzd} />
+                  </del>
                 </p>
               )}
+              <p
+                className={cn(
+                  'mt-0.5 text-[1.2rem] font-extrabold leading-tight tracking-tight',
+                  hasDiscount ? 'text-brand-dark' : 'text-navy',
+                )}
+              >
+                <Money value={product.price_dzd} />
+              </p>
             </div>
           </div>
           {product.description && (
