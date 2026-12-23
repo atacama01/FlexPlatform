@@ -9,6 +9,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:stores-permissions": "node scripts/test-store-permissions.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "dev:functions": "wrangler pages dev dist --port 8788",
