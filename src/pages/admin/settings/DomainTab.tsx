@@ -12,6 +12,7 @@ import {
   RefreshIcon,
   TrashIcon,
 } from '../../../components/ui/icons'
+import { customDomainManagementEnabled } from '../../../config/deployment'
 import { useStoreSettingsContext } from '../../../context/StoreSettingsContext'
 import { useToast } from '../../../context/ToastContext'
 import { validateSellerDomain } from '../../../lib/customDomain'
@@ -69,7 +70,10 @@ export function DomainTab() {
   const [fieldError, setFieldError] = useState<string | null>(null)
   const [confirmRemove, setConfirmRemove] = useState(false)
 
+  const managementEnabled = customDomainManagementEnabled()
+
   const load = useCallback(async () => {
+    if (!managementEnabled) return
     setLoading(true)
     setError(null)
     try {
@@ -79,11 +83,11 @@ export function DomainTab() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [managementEnabled])
 
   useEffect(() => {
-    void load()
-  }, [load])
+    if (managementEnabled) void load()
+  }, [load, managementEnabled])
 
   async function run(action: () => Promise<CustomDomain | null>, success: string) {
     setBusy(true)
@@ -122,6 +126,27 @@ export function DomainTab() {
 
   function handleRetry() {
     void run(retryDomainCleanup, t('adminCleanupDone'))
+  }
+
+  if (!managementEnabled) {
+    return (
+      <section className="admin-panel rounded-xl border border-edge bg-paper p-5 shadow-sm">
+        <div className="flex items-start gap-3">
+          <LockIcon className="mt-0.5 h-5 w-5 shrink-0 text-steel" />
+          <div>
+            <h2 className="font-display text-lg font-semibold text-navy">
+              {t('adminDomainCustom')}
+            </h2>
+            <p className="mt-1 text-sm font-medium text-navy">
+              {t('adminDomainManagedElsewhere')}
+            </p>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-steel">
+              {t('adminDomainManagedElsewhereHint')}
+            </p>
+          </div>
+        </div>
+      </section>
+    )
   }
 
   if (!plan.customDomain) {
@@ -285,9 +310,8 @@ export function DomainTab() {
           <li>{t('adminDomainStep3')}</li>
         </ol>
         <p className="mt-4 text-xs leading-5 text-steel">
-          Domains that are unknown, unverified, inactive or removed never map to another store
-          or to the Flex Store homepage. Your original <code>/s/{store?.slug}</code> address
-          keeps working.
+          {t('adminDomainSafetyBefore')} <code>/s/{store?.slug}</code>{' '}
+          {t('adminDomainSafetyAfter')}
         </p>
       </section>
 

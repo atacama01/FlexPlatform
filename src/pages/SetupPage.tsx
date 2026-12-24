@@ -2,6 +2,7 @@ import { Alert } from '../components/ui/Alert'
 import { StoreLogo } from '../components/brand/StoreLogo'
 import { ThemeToggle } from '../components/ui/ThemeToggle'
 import { AlertTriangleIcon, PackageIcon } from '../components/ui/icons'
+import { brandName } from '../config/brand'
 
 const steps = [
   {
@@ -32,9 +33,9 @@ export function SetupPage() {
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <StoreLogo name="Flex Store" size="md" fallback="platform" />
+            <StoreLogo name={brandName} size="md" fallback="platform" />
             <span className="font-display text-xl font-semibold text-navy">
-              Flex Store
+              {brandName}
             </span>
           </div>
           <ThemeToggle />

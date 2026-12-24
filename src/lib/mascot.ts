@@ -1,5 +1,7 @@
+import { brandName, isFyndoraBrand } from '../config/brand'
+
 export const MASCOT_PACKS = [
-  { id: 'flexy', label: 'Flexy' },
+  { id: 'flexy', label: isFyndoraBrand() ? brandName : 'Flexy' },
   { id: 'wassel', label: 'Wassel' },
   { id: 'sneaker', label: 'Sneaker' },
   { id: 'robodrop', label: 'Robo Drop' },
@@ -29,5 +31,5 @@ export function normalizeMascotPack(value: string | null | undefined): MascotPac
 
 export function mascotPackLabel(value: string | null | undefined): string {
   const pack = normalizeMascotPack(value)
-  return MASCOT_PACKS.find((item) => item.id === pack)?.label ?? 'Flexy'
+  return MASCOT_PACKS.find((item) => item.id === pack)?.label ?? (isFyndoraBrand() ? brandName : 'Flexy')
 }

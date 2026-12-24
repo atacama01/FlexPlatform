@@ -104,7 +104,7 @@ export function validateCustomHostname(
     return {
       ok: false,
       code: 'PLATFORM_HOSTNAME',
-      message: 'Choose a domain you own, not a Flex Store or Cloudflare hostname.',
+      message: 'Choose a domain you own, not a platform or Cloudflare hostname.',
     }
   }
 

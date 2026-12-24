@@ -13,6 +13,7 @@ import { normalizeMascotPack } from '../../../lib/mascot'
 import { normalizeStoreFont, normalizeStoreFontScope } from '../../../lib/storeFonts'
 import { supabase } from '../../../lib/supabase'
 import { deleteUnreferencedImages, uploadStoreImage } from '../../../lib/storage'
+import { resolveDefaultStoreSaveValues } from '../../../lib/storePresentation'
 import {
   DEFAULT_STORE_THEME,
   isHexColor,
@@ -111,7 +112,7 @@ export function SettingsFormProvider({
   children: ReactNode
 }) {
   const { t } = useStoreLanguage()
-  const { refresh } = useStoreSettingsContext()
+  const { refresh, sourceStore, sourceSettings } = useStoreSettingsContext()
   const { showToast } = useToast()
   const [form, setForm] = useState<SettingsFormState>(() =>
     formFromSettings(settings, store),
@@ -200,13 +201,24 @@ export function SettingsFormProvider({
       return
     }
 
+    const savedIdentity = resolveDefaultStoreSaveValues(
+      sourceStore ?? store,
+      {
+        storeName: sourceStore?.name ?? store?.name ?? null,
+        settingsStoreName: sourceSettings?.store_name ?? settings.store_name,
+        settingsStoreDescription: sourceSettings?.store_description ?? settings.store_description,
+      },
+      storeName,
+      storeDescription,
+    )
+
     setSaving(true)
     const [{ error: updateError }, { error: storeError }] = await Promise.all([
       supabase
         .from('store_settings')
         .update({
-          store_name: storeName,
-          store_description: storeDescription,
+          store_name: savedIdentity.storeName,
+          store_description: savedIdentity.storeDescription,
           logo_url: logoUrl || null,
           contact_phone: contactPhone || null,
           contact_email: contactEmail || null,
@@ -222,7 +234,7 @@ export function SettingsFormProvider({
       supabase
         .from('stores')
         .update({
-          name: storeName,
+          name: savedIdentity.storeName,
           theme_primary_color: themePrimaryColor,
           theme_secondary_color: themeSecondaryColor,
           theme_accent_color: themeAccentColor,

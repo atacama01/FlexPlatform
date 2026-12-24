@@ -1,9 +1,10 @@
+import { brandName, supportEmail, supportWhatsappNumber } from '../config/brand'
 import type { PlanKey } from '../types/domain'
 import { getPlan } from './plans'
 
 export const UPGRADE_CONTACT = {
-  whatsappNumber: '213000000000',
-  email: 'lexflex.store@gmail.com',
+  whatsappNumber: supportWhatsappNumber,
+  email: supportEmail,
 }
 
 export function buildUpgradeMessage(args: {
@@ -14,7 +15,7 @@ export function buildUpgradeMessage(args: {
 }) {
   const current = getPlan(args.currentPlan).name
   const requested = args.requestedPlan ? getPlan(args.requestedPlan).name : 'a higher plan'
-  return `Hello Flex Store, I want to upgrade my store.\n\nStore: ${args.storeName}\nSlug: ${args.storeSlug}\nCurrent plan: ${current}\nRequested plan: ${requested}\n\nPlease share payment instructions (CCP/Baridimob/bank transfer).`
+  return `Hello ${brandName}, I want to upgrade my store.\n\nStore: ${args.storeName}\nSlug: ${args.storeSlug}\nCurrent plan: ${current}\nRequested plan: ${requested}\n\nPlease share payment instructions (CCP/Baridimob/bank transfer).`
 }
 
 export function whatsappUpgradeUrl(message: string): string {
@@ -22,6 +23,6 @@ export function whatsappUpgradeUrl(message: string): string {
 }
 
 export function mailtoUpgradeUrl(message: string): string {
-  const subject = encodeURIComponent('Flex Store plan upgrade request')
+  const subject = encodeURIComponent(`${brandName} plan upgrade request`)
   return `mailto:${UPGRADE_CONTACT.email}?subject=${subject}&body=${encodeURIComponent(message)}`
 }

@@ -1,3 +1,4 @@
+import { brandLogoUrl } from '../../config/brand'
 import { cn } from '../../lib/utils'
 
 const sizes = {
@@ -25,10 +26,10 @@ export function StoreLogo({
   logoUrl?: string | null
   size?: keyof typeof sizes
   className?: string
-  /** 'mark' shows an initials badge (seller stores). 'platform' uses Flex Store logo. */
+  /** 'mark' shows an initials badge (seller stores). 'platform' uses the platform logo. */
   fallback?: 'mark' | 'platform'
 }) {
-  const src = logoUrl || (fallback === 'platform' ? '/flexstore-logo.png' : null)
+  const src = logoUrl || (fallback === 'platform' ? brandLogoUrl : null)
   if (src) {
     return (
       <img

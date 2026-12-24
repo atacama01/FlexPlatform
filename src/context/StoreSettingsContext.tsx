@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useParams } from 'react-router-dom'
 import { currentHostname, isCustomStoreHost } from '../lib/customDomain'
 import { supabase } from '../lib/supabase'
+import { applyDefaultStorePresentation } from '../lib/storePresentation'
 import { resolveStoreTheme, storeThemeCssVars } from '../lib/storeTheme'
 import type { Store, StoreSettings } from '../types/domain'
 
@@ -12,11 +13,16 @@ interface StoreFrontResponse {
   store: Store
   settings: StoreSettings
   custom_domain?: string | null
+  sourceStore?: Store
+  sourceSettings?: StoreSettings
 }
 
 interface StoreSettingsContextValue {
   settings: StoreSettings | null
   store: Store | null
+  /** Original DB values before any Fyndora-only presentation override. */
+  sourceStore: Store | null
+  sourceSettings: StoreSettings | null
   storeId: string | null
   storeSlug: string
   basePath: string
@@ -75,12 +81,20 @@ export function StoreSettingsProvider({ children, storeId: forcedStoreId }: Prop
         setData(null)
       } else {
         const payload = response as StoreFrontResponse
+        const sourceStore = {
+          ...payload.store,
+          custom_domain: payload.custom_domain ?? null,
+        }
+        const presented = applyDefaultStorePresentation({
+          store: sourceStore,
+          settings: payload.settings,
+        })
         setData({
           ...payload,
-          store: {
-            ...payload.store,
-            custom_domain: payload.custom_domain ?? null,
-          },
+          sourceStore,
+          sourceSettings: payload.settings,
+          store: presented.store as Store,
+          settings: presented.settings as StoreSettings,
         })
       }
       setLoading(false)
@@ -96,6 +110,8 @@ export function StoreSettingsProvider({ children, storeId: forcedStoreId }: Prop
   const value: StoreSettingsContextValue = {
     settings: data?.settings ?? null,
     store,
+    sourceStore: data?.sourceStore ?? data?.store ?? null,
+    sourceSettings: data?.sourceSettings ?? data?.settings ?? null,
     storeId: store?.id ?? null,
     storeSlug: store?.slug ?? routeSlug,
     basePath:

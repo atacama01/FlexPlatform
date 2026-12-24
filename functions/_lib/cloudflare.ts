@@ -1,3 +1,4 @@
+import { domainManagementDisabledMessage, isDomainManagementEnabled } from './deployment'
 import type { Env } from './types'
 
 export type CloudflareDomainStatus =
@@ -76,6 +77,14 @@ async function request<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> {
+  if (!isDomainManagementEnabled(env)) {
+    throw new CloudflareApiError(
+      domainManagementDisabledMessage(env),
+      503,
+      'CUSTOM_DOMAIN_MANAGEMENT_DISABLED',
+    )
+  }
+
   const token = env.CLOUDFLARE_API_TOKEN?.trim()
   const accountId = env.CLOUDFLARE_ACCOUNT_ID?.trim()
   const project = env.CLOUDFLARE_PAGES_PROJECT?.trim()

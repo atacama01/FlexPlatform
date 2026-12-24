@@ -18,6 +18,7 @@ import { useStoreSettingsContext } from '../../context/StoreSettingsContext'
 import { useToast } from '../../context/ToastContext'
 import { useAsyncData } from '../../hooks/useAsyncData'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { brandSlug } from '../../config/brand'
 import {
   buildShippingCsv,
   decodeCsvBytes,
@@ -176,7 +177,7 @@ export function ShippingPage() {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
     const link = document.createElement('a')
     link.href = url
-    link.download = `flexstore-shipping-${new Date().toISOString().slice(0, 10)}.csv`
+    link.download = `${brandSlug}-shipping-${new Date().toISOString().slice(0, 10)}.csv`
     document.body.appendChild(link)
     link.click()
     link.remove()

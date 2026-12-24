@@ -10,6 +10,11 @@ export interface Env {
   CLOUDFLARE_PAGES_PROJECT?: string
   CLOUDFLARE_PAGES_HOST?: string
   CLOUDFLARE_API_BASE?: string
+  BRAND_NAME?: string
+  DEPLOYMENT_TARGET?: string
+  CUSTOM_DOMAIN_MANAGEMENT_ENABLED?: string
+  /** Local-only safeguard: block platform/admin write endpoints when true. */
+  LOCAL_READ_ONLY?: string
 }
 
 export interface RpcOrderItem {

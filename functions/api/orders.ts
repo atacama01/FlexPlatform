@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { displayStoreName } from '../_lib/brand'
 import { resolveSellerRecipient, sendOrderEmails } from '../_lib/email'
 import type { Env, RpcOrder, RpcResult } from '../_lib/types'
 import {
@@ -250,7 +251,10 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const settings = settingsResult.data
   const store = storeResult.data
 
-  const storeName = settings?.store_name || result.store?.name || 'Flex Store'
+  const storeName = displayStoreName(env, {
+    slug: result.store?.slug,
+    name: settings?.store_name || result.store?.name,
+  })
   // Dashboard/order links must always stay on the original platform domain.
   const siteUrl = env.SITE_URL || new URL(request.url).origin
 

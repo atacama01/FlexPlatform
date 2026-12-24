@@ -15,6 +15,7 @@ import surprisedPose from '../../assets/flexy-mascot/flexy/svg/surprised.svg'
 import typingPose from '../../assets/flexy-mascot/flexy/svg/typing.svg'
 import wavePose from '../../assets/flexy-mascot/flexy/svg/wave.svg'
 import wishlistPose from '../../assets/flexy-mascot/flexy/svg/wishlist.svg'
+import { brandName } from '../../config/brand'
 import { useStoreLanguage } from '../../context/StoreLanguageContext'
 import { DEFAULT_MASCOT_PACK, normalizeMascotPack, type MascotPack } from '../../lib/mascot'
 
@@ -358,7 +359,7 @@ export function FlexyMascot({ reaction, className = '', size = 'small', pack = D
         tabIndex={-1}
         onClick={handleClick}
         className="pointer-events-auto rounded-full bg-transparent p-0 outline-none ring-0"
-        aria-label="Flexy mascot"
+        aria-label={`${brandName} mascot`}
       >
         <div className={`flexy-mascot-bob ${popped ? 'flexy-mascot-pop' : ''}`} style={{ transform: flip ? 'scaleX(-1)' : undefined }}>
           <img

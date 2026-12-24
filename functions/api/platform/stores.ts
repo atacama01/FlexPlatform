@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { deletePagesDomain, verifyPagesDomainDetached } from '../../_lib/cloudflare'
+import { displayStoreName } from '../../_lib/brand'
 import type { Env } from '../../_lib/types'
 
 // MVP pricing: Free 0 DA, Starter 1000 DA, Pro 1900 DA per month.
@@ -55,6 +56,17 @@ function cleanText(value: unknown, max: number): string | null {
   return trimmed.length > 0 && trimmed.length <= max ? trimmed : null
 }
 
+function isLocalReadOnly(env: Env): boolean {
+  return env.LOCAL_READ_ONLY?.trim().toLowerCase() === 'true'
+}
+
+function presentPlatformStore<T extends { slug?: string | null; name?: string | null }>(
+  env: Env,
+  store: T,
+): T {
+  return { ...store, name: displayStoreName(env, store) }
+}
+
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     return fail('SERVER_NOT_CONFIGURED', 'Platform controls are not configured.', 503)
@@ -63,6 +75,12 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const admin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
   })
+
+  if (request.method === 'POST' || request.method === 'PATCH') {
+    if (isLocalReadOnly(env)) {
+      return fail('LOCAL_READ_ONLY', 'Platform write actions are disabled in local read-only mode.', 403)
+    }
+  }
 
   const authorised = await requireAdmin(request, admin)
   if (!authorised.ok) return authorised.response
@@ -87,7 +105,12 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
           ? admin.from('profiles').select('full_name').eq('id', store.owner_user_id).maybeSingle()
           : Promise.resolve({ data: null }),
       ])
-      return { ...store, owner_name: owner?.full_name ?? null, products: products ?? 0, orders_this_month: orders ?? 0 }
+      return presentPlatformStore(env, {
+        ...store,
+        owner_name: owner?.full_name ?? null,
+        products: products ?? 0,
+        orders_this_month: orders ?? 0,
+      })
     }))
 
     const { data: platformState } = await admin.from('platform_state').select('paused, paused_message').eq('id', true).maybeSingle()
@@ -161,7 +184,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       return fail('PROFILE_FAILED', profileError.message, 500)
     }
 
-    return json({ store, login: { email, temporaryPassword: password } }, 201)
+    return json({ store: presentPlatformStore(env, store), login: { email, temporaryPassword: password } }, 201)
   }
 
   if (request.method === 'PATCH') {
@@ -233,7 +256,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       .maybeSingle()
     if (error) return fail('UPDATE_FAILED', error.message, 500)
     if (!store) return fail('NOT_FOUND', 'The store was not found.', 404)
-    return json({ store })
+    return json({ store: presentPlatformStore(env, store) })
   }
 
   return fail('METHOD_NOT_ALLOWED', 'Use GET, POST or PATCH.', 405)

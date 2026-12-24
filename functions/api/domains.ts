@@ -14,6 +14,7 @@ import {
   type DomainState,
   type StorePlan,
 } from '../_lib/domain'
+import { domainManagementDisabledMessage, isDomainManagementEnabled } from '../_lib/deployment'
 import type { Env } from '../_lib/types'
 
 interface DomainRow {
@@ -309,6 +310,9 @@ async function retryCleanup(
 }
 
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
+  if (!isDomainManagementEnabled(env)) {
+    return fail('DOMAIN_MANAGEMENT_DISABLED', domainManagementDisabledMessage(env), 503)
+  }
   if (request.method !== 'GET' && request.method !== 'POST' && request.method !== 'DELETE') {
     return fail('METHOD_NOT_ALLOWED', 'Use GET, POST or DELETE.', 405)
   }

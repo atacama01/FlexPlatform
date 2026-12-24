@@ -1,3 +1,4 @@
+import { getBrandName } from './brand'
 import type { Env, RpcOrder } from './types'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -233,7 +234,7 @@ export async function sendOrderEmails(
   }
 
   const dashboardUrl = `${siteUrl.replace(/\/$/, '')}/admin/orders/${order.id}`
-  const emailStoreName = storeName.replace(/\s+/g, ' ').trim() || 'Flex Store'
+  const emailStoreName = storeName.replace(/\s+/g, ' ').trim() || getBrandName(env)
   const html = sellerEmailHtml(order, dashboardUrl, emailStoreName)
   const sellerText = [
     `New order ${order.order_number}`,

@@ -30,6 +30,7 @@ import {
 } from '../context/StoreSettingsContext'
 import { useAuth } from '../context/AuthContext'
 import { useApplyStoreTheme } from '../hooks/useApplyStoreTheme'
+import { brandName } from '../config/brand'
 import { cn } from '../lib/utils'
 import '../styles/admin.css'
 
@@ -54,7 +55,7 @@ function AdminLayoutContent() {
   const location = useLocation()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const storeName = settings?.store_name || 'Flex Store'
+  const storeName = settings?.store_name || brandName
   const sellerName = profile?.full_name || user?.email || t('adminSeller')
 
   useEffect(() => {

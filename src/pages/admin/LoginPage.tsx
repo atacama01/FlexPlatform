@@ -15,6 +15,7 @@ import { FullPageLoader } from '../../components/ui/Spinner'
 import { useAuth } from '../../context/AuthContext'
 import { useStoreLanguage } from '../../context/StoreLanguageContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { brandName } from '../../config/brand'
 
 export function LoginPage() {
   const { session, isSeller, loading, signIn, signOut } = useAuth()
@@ -109,8 +110,8 @@ export function LoginPage() {
       </div>
       <div className="hidden flex-col justify-between bg-brand-surface p-10 text-brand-contrast lg:flex xl:p-14">
         <Link to="/" className="flex items-center gap-3">
-          <StoreLogo name="Flex Store" size="md" fallback="platform" />
-          <span className="font-display text-xl font-semibold">Flex Store</span>
+          <StoreLogo name={brandName} size="md" fallback="platform" />
+          <span className="font-display text-xl font-semibold">{brandName}</span>
         </Link>
         <div className="max-w-md">
           <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-brand-contrast/90">
